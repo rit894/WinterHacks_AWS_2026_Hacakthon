@@ -179,14 +179,14 @@ export function MissionControlShell() {
 
           <div className="wr-topbar-right">
             {session.mode === "local" ? (
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", maxWidth: "100%" }}>
                 <label htmlFor="demo-identity-select" className="wr-eyebrow">
                   X-Demo-User
                 </label>
                 <select
                   id="demo-identity-select"
                   className="wr-select"
-                  style={{ width: "auto", minWidth: 210 }}
+                  style={{ width: "auto", maxWidth: "100%" }}
                   value={session.localIdentity.id}
                   onChange={(e) => void switchLocalIdentity(e.target.value as LocalDemoUserId)}
                 >
@@ -267,6 +267,35 @@ export function MissionControlShell() {
           <UncertainAttemptsBar />
           <Outlet />
         </main>
+
+        <nav className="wr-bottom-nav" aria-label="Mobile quick navigation">
+          {(role === "volunteer"
+            ? [
+                { to: "/app", label: "Home", icon: LayoutDashboard, end: true },
+                { to: "/app/assignments", label: "Runs", icon: ClipboardList, end: false },
+                { to: "/app/inventory", label: "Bundles", icon: Boxes, end: false },
+                { to: "/app/demo", label: "Demo", icon: FlaskConical, end: false },
+              ]
+            : role === "shelter_manager"
+              ? [
+                  { to: "/app", label: "Home", icon: LayoutDashboard, end: true },
+                  { to: "/app/shelters", label: "Shelters", icon: HeartHandshake, end: false },
+                  { to: "/app/assignments", label: "Incoming", icon: ClipboardList, end: false },
+                  { to: "/app/demo", label: "Demo", icon: FlaskConical, end: false },
+                ]
+              : [
+                  { to: "/app", label: "Overview", icon: LayoutDashboard, end: true },
+                  { to: "/app/inventory", label: "Inventory", icon: Boxes, end: false },
+                  { to: "/app/redistribution", label: "Review", icon: GitBranch, end: false },
+                  { to: "/app/demo", label: "Demo", icon: FlaskConical, end: false },
+                ]
+          ).map(({ to, label, icon: Icon, end }) => (
+            <NavLink key={`mob-${to}`} to={to} end={end}>
+              <Icon size={18} aria-hidden="true" />
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
       </div>
     </div>
   );

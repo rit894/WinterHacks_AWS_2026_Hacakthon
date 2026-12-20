@@ -182,7 +182,7 @@ export function OverviewPage() {
       </section>
 
       {/* Visual Network + Review / Attention Queue */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 310px), 1fr))", gap: 16 }}>
         <section className="wr-panel" aria-label="Abstract relief network">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
             <div>
@@ -334,7 +334,7 @@ export function OverviewPage() {
       </div>
 
       {/* Recharts Analytics (Authoritative Snapshot Only — No Invented History) */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 310px), 1fr))", gap: 16 }}>
         <section className="wr-panel" aria-label="Inventory distribution chart">
           <p className="wr-eyebrow">Live Snapshot Analytics</p>
           <h2 style={{ margin: "4px 0 14px", fontSize: 18 }}>Inventory State by Item</h2>

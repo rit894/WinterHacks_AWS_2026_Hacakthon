@@ -11,16 +11,19 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
+        // Keep React/router/query in core vendor; let dynamic import() of LandingPage
+        // keep Three.js / R3F / GSAP strictly out of index.html modulepreload.
         manualChunks(id) {
-          if (
-            id.includes("node_modules/three") ||
-            id.includes("node_modules/@react-three") ||
-            id.includes("node_modules/gsap")
-          ) {
-            return "cinematic-3d";
-          }
           if (id.includes("node_modules/recharts")) {
             return "charts";
+          }
+          if (
+            id.includes("node_modules/react/") ||
+            id.includes("node_modules/react-dom/") ||
+            id.includes("node_modules/react-router") ||
+            id.includes("node_modules/@tanstack/")
+          ) {
+            return "vendor-core";
           }
           return undefined;
         },

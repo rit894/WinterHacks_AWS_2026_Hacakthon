@@ -1,18 +1,19 @@
-# Frontend Test Matrix — M2 through M8
+# Frontend Test Matrix — M2 through M9
 
 | Check | Status | Command / Evidence |
 |---|---|---|
 | TypeScript strict typecheck (`tsc -b`) | **VERIFIED** | `npm run typecheck` — passed (0 errors) |
 | ESLint (`eslint .`) | **VERIFIED** | `npm run lint` — passed (0 errors, 0 warnings) |
-| Unit & component tests (Vitest + RTL) | **VERIFIED** | `npm run test` — 15/15 tests passed across 3 test files |
-| Production build & chunk isolation | **VERIFIED** | `npm run build` — passed; `cinematic-3d` (941 kB / 268 kB gz) strictly isolated from core app (`index` 186 kB / 50 kB gz) |
-| Auth header separation (local vs production) | **VERIFIED** | `src/tests/authAndIdempotency.test.ts` — confirms `X-Demo-User` never leaks in production mode and Bearer token never leaks in local mode |
-| Role switch cache clearing | **VERIFIED** | `src/tests/missionControl.test.tsx` — verifies `X-Demo-User` switch clears cache and refetches `/board` |
-| Idempotent retry key preservation | **VERIFIED** | `src/tests/authAndIdempotency.test.ts` — verifies 503/uncertain retries preserve exact `Idempotency-Key`, identity, and payload |
-| RVVK planner validation & approval guards | **VERIFIED** | `src/tests/planner.test.ts` & `missionControl.test.tsx` — blocks `INSUFFICIENT_CAPACITY`, `LIMIT_EXCEEDED`, `STALE_SNAPSHOT`, removed-destination drift, and Phase 4a `INVALID_PROPOSAL` |
-| Volunteer `needsReview` pickup block | **VERIFIED** | `src/tests/missionControl.test.tsx` — pickup button disabled when `needsReview === true` |
-| Shelter receipt cap & confirmation retention | **VERIFIED** | `src/tests/missionControl.test.tsx` — blocks exceeding outstanding quantity and retains confirmed receipt log |
-| Landing page WebGL fallback & skip CTA | **VERIFIED** | `src/tests/missionControl.test.tsx` — verifies 2D fallback and `/app` skip link in non-WebGL jsdom |
-| Live Windows local backend integration (Rith `.\scripts\run_local.ps1`) | **UNVERIFIED (joint R7)** | Requires running Rith's local server + DynamoDB Local alongside `http://localhost:5173` on Windows |
-| Live Playwright responsive visual & Lighthouse audit (360–1920 px) | **UNVERIFIED** | Deferred to local desktop browser session with GPU/WebGL + live backend |
-| Live AWS Cognito / API Gateway / Amplify deployment | **UNVERIFIED** | Cloud deployment retired for hackathon local scope per `rith/docs/R3_PLAN.md` |
+| Unit & component tests (Vitest + RTL) | **VERIFIED** | `npm run test` — **19/19** tests passed across 4 test files (`authAndIdempotency`, `planner`, `missionControl`, `edgeCases`) |
+| Production build & strict chunk isolation | **VERIFIED** | `npm run build` + Playwright network check — `/app` never downloads lazy `LandingPage` 3D bundle (`962 kB / 274 kB gz`) |
+| Playwright E2E browser suite (headless Chrome) | **VERIFIED** | `npm run test:e2e` — **5/5** tests passed on built preview (`http://localhost:5173`) |
+| Automated WCAG 2.1 AA accessibility (`@axe-core/playwright`) | **VERIFIED** | **0 critical / 0 serious violations** across `/`, `/app`, `/app/redistribution`, and `/app/demo` |
+| Responsive layout across all 6 Master Brief widths | **VERIFIED** | Playwright verified zero horizontal overflow (`<= 2px`) at `360, 390, 768, 1024, 1440, 1920 px`, plus mobile bottom nav on `<= 767px` |
+| Reduced-motion & WebGL fallback on `/` | **VERIFIED** | Playwright `reducedMotion: "reduce"` + jsdom non-WebGL test confirmed `ExperienceFallback` 2D diorama and `/app` skip link |
+| §23 edge cases (`409` claim conflict, `503` exact-key retry, zero-target `PATCH`, pre-pickup cancel, receipt cap & retention) | **VERIFIED** | `src/tests/edgeCases.test.tsx` & `src/tests/missionControl.test.tsx` |
+| Auth header separation & role cache isolation | **VERIFIED** | `src/tests/authAndIdempotency.test.ts` & `src/tests/missionControl.test.tsx` |
+| RVVK planner validation & approval guards | **VERIFIED** | `src/tests/planner.test.ts`, `missionControl.test.tsx`, & Playwright E2E |
+| Visual evidence screenshots | **VERIFIED** | 5 captured screenshots in `docs/evidence/` (`1440px` desktop & `390px` mobile) |
+| Live joint Windows R7 run (Rith `.\scripts\run_local.ps1` + DynamoDB Local + Vamsi CLI) | **UNVERIFIED (pending Windows R7)** | Requires running `rith` + `RVVK` + `mnss` together on Windows demo machine |
+| Live GPU WebGL FPS & Chrome Lighthouse report | **UNVERIFIED (pending GPU desktop)** | Requires real GPU browser session on desktop/mobile |
+| Live AWS Cognito / API Gateway / Amplify deployment | **UNVERIFIED (retired for hackathon local scope)** | See `rith/docs/R3_PLAN.md`; `frontend/amplify.yml` provided as static config only |

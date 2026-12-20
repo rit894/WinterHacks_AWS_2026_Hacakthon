@@ -244,6 +244,11 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  min-width: 0;
+}
+
+.wr-content > * {
+  min-width: 0;
 }
 
 /* ========================
@@ -255,6 +260,8 @@ h3 {
   border: 1px solid var(--wr-line);
   border-radius: 12px;
   padding: 20px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .wr-panel-elevated {
@@ -262,6 +269,8 @@ h3 {
   border: 1px solid #355473;
   border-radius: 12px;
   padding: 20px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .wr-metric-grid {
@@ -544,6 +553,49 @@ h3 {
 
   .wr-metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.wr-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .wr-content {
+    padding-bottom: 84px;
+  }
+
+  .wr-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 25;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: rgba(11, 25, 44, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--wr-line);
+    padding: 4px 6px;
+  }
+
+  .wr-bottom-nav a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 48px;
+    border-radius: 8px;
+    color: var(--wr-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .wr-bottom-nav a.active {
+    color: var(--wr-ice-cyan);
+    background: rgba(20, 44, 70, 0.75);
   }
 }
 

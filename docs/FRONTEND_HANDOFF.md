@@ -31,7 +31,16 @@
    npm run lint
    npm run test
    npm run build
+   npm run test:e2e
    ```
+
+4. Captured visual evidence (`docs/evidence/`) & static deploy config:
+   * `docs/evidence/landing-desktop-1440.png` — 8-scene landing page (reduced-motion 2D diorama fallback)
+   * `docs/evidence/overview-desktop-1440.png` — Coordinator Command Centre (`1440px`)
+   * `docs/evidence/overview-mobile-390.png` — Mobile responsive layout + bottom nav (`390px`)
+   * `docs/evidence/redistribution-desktop-1440.png` — Redistribution Review with branching route SVG (`1440px`)
+   * `docs/evidence/demo-desktop-1440.png` — Demo Evidence & honest AWS boundary (`1440px`)
+   * `frontend/amplify.yml` & `frontend/public/_redirects` — Static SPA deployment config (no AWS resources provisioned)
 
 ## 2. Joint R7 Integration Checklist (MNSS + Rith + RVVK)
 

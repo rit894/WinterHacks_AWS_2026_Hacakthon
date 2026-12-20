@@ -473,13 +473,58 @@ export function RedistributionPage() {
             </div>
           )}
 
-          {/* Before vs After Visual Route Branching */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 14 }}>
+          {/* Before vs After Visual Route Branching (PDF Visual Reference 02) */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
             <div className="wr-panel" style={{ background: "#081626" }}>
               <p className="wr-eyebrow">Current Committed Route</p>
               <h3 style={{ margin: "6px 0 10px", fontSize: 16 }}>
                 Load {proposal.load} outstanding
               </h3>
+              <svg
+                viewBox="0 0 320 110"
+                role="img"
+                aria-label="Current committed route topology before redistribution"
+                style={{ width: "100%", height: 105, marginBottom: 10, display: "block" }}
+              >
+                <circle cx="38" cy="55" r="11" fill="#FFAD55" />
+                <text x="38" y="84" textAnchor="middle" fill="#9AAABD" fontSize="10">
+                  IN TRANSIT
+                </text>
+                {[
+                  ...proposal.stops
+                    .filter((s) => s.previousOutstanding > 0)
+                    .map((s) => ({ id: s.requestId, qty: s.previousOutstanding, removed: false })),
+                  ...proposal.removed.map((r) => ({ id: r.requestId, qty: r.previousOutstanding, removed: true })),
+                ]
+                  .slice(0, 4)
+                  .map((item, idx, arr) => {
+                    const y = arr.length === 1 ? 55 : 22 + (idx * 66) / Math.max(1, arr.length - 1);
+                    return (
+                      <g key={`svg-prev-${item.id}`}>
+                        <line
+                          x1="49"
+                          y1="55"
+                          x2="215"
+                          y2={y}
+                          stroke={item.removed ? "#FFAD55" : "#69DDF5"}
+                          strokeWidth="2.5"
+                          strokeDasharray={item.removed ? "5 4" : undefined}
+                        />
+                        <circle
+                          cx="224"
+                          cy={y}
+                          r="9"
+                          fill="#142C46"
+                          stroke={item.removed ? "#FFAD55" : "#69DDF5"}
+                          strokeWidth="2"
+                        />
+                        <text x="240" y={y + 4} fill="#F1F5F9" fontSize="11" fontFamily="monospace">
+                          {item.id} / {item.qty}
+                        </text>
+                      </g>
+                    );
+                  })}
+              </svg>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "#cbd5e1", display: "grid", gap: 6 }}>
                 {proposal.stops
                   .filter((s) => s.previousOutstanding > 0)
@@ -503,6 +548,30 @@ export function RedistributionPage() {
               <h3 style={{ margin: "6px 0 10px", fontSize: 16 }}>
                 {proposal.stops.length} stop(s) · Shortage {proposal.shortage}
               </h3>
+              <svg
+                viewBox="0 0 320 110"
+                role="img"
+                aria-label="Proposed route branching preview after redistribution"
+                style={{ width: "100%", height: 105, marginBottom: 10, display: "block" }}
+              >
+                <circle cx="38" cy="55" r="11" fill="#FFAD55" />
+                <text x="38" y="84" textAnchor="middle" fill="#69DDF5" fontSize="10">
+                  SPLIT ({proposal.load - proposal.shortage})
+                </text>
+                {proposal.stops.slice(0, 4).map((stop, idx, arr) => {
+                  const y = arr.length === 1 ? 55 : 22 + (idx * 66) / Math.max(1, arr.length - 1);
+                  const stroke = stop.retained ? "#69DDF5" : "#FFAD55";
+                  return (
+                    <g key={`svg-next-${stop.requestId}`}>
+                      <line x1="49" y1="55" x2="215" y2={y} stroke={stroke} strokeWidth="2.8" />
+                      <circle cx="224" cy={y} r="9" fill="#142C46" stroke={stroke} strokeWidth="2.2" />
+                      <text x="240" y={y + 4} fill="#F1F5F9" fontSize="11" fontFamily="monospace">
+                        {stop.requestId} / {stop.quantity}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "#cbd5e1", display: "grid", gap: 6 }}>
                 {proposal.stops.map((s) => (
                   <li key={`next-${s.requestId}`}>
