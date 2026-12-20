@@ -1,0 +1,1 @@
+{"captured":{"bundles":[],"requests":[]},"inputFingerprint":"c3dae40b7793f3948d39968f4a716dea3002d1cd87ef30499159ca650ee570c8","intentFingerprint":null,"perBundle":[],"reasons":["B1: insufficient_open_need"],"removed":[],"shortage":0,"skipped":[{"bundleId":"B1","reason":"insufficient_open_need"}],"status":"NO_ELIGIBLE_REQUEST","stops":[]}

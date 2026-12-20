@@ -1,0 +1,15 @@
+WarmRoute | 50 blankets | Local HTTP + Planner in the Loop
+  1. Seeded                    avail=50 res= 0 transit= 0 deliv= 0  [valid=True]
+  Planner claim recommendation: B1 -> A-blanket (qty=50, slack=0)
+  Claim race: demo-volunteer-1=409, demo-volunteer-2=200
+  2. After claim race          avail= 0 res=50 transit= 0 deliv= 0  [valid=True]
+  3. After pickup              avail= 0 res= 0 transit=50 deliv= 0  [valid=True]
+  4. After A target 50->20     avail= 0 res= 0 transit=50 deliv= 0  [valid=True]
+  Assignment needsReview=True (version=3)
+  Planner proposal: READY, stops=[('A-blanket', 20), ('B-blanket', 30)], shortage=0
+  5. After reallocate approve  avail= 0 res= 0 transit=50 deliv= 0  [valid=True]
+  6. After A receives 20       avail= 0 res= 0 transit=30 deliv=20  [valid=True]
+  7. After B receives 30       avail= 0 res= 0 transit= 0 deliv=50  [valid=True]
+  Active assignments on GET /board: 0 (completed assignment removed; totals preserved)
+  8. After receipt replay      avail= 0 res= 0 transit= 0 deliv=50  [valid=True]
+PASS: 50 registered = 50 delivered, replay unchanged, validate_snapshot ok at every step.

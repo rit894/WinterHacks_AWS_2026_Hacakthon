@@ -1,0 +1,68 @@
+{
+  "places": [
+    {
+      "id": "C1",
+      "name": "Fictional Campus",
+      "role": "collection"
+    },
+    {
+      "id": "A",
+      "name": "Fictional Shelter A",
+      "role": "shelter"
+    },
+    {
+      "id": "B",
+      "name": "Fictional Shelter B",
+      "role": "shelter"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "B1",
+      "pointId": "C1",
+      "item": "blanket",
+      "quantity": 50,
+      "status": "available",
+      "version": 1
+    }
+  ],
+  "requests": [
+    {
+      "id": "A-blanket",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 50,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "high",
+      "version": 1
+    },
+    {
+      "id": "B-blanket",
+      "shelterId": "B",
+      "item": "blanket",
+      "target": 30,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    }
+  ],
+  "assignments": [],
+  "inventory": [
+    {
+      "item": "blanket",
+      "available": 50,
+      "reserved": 0,
+      "inTransit": 0,
+      "delivered": 0
+    },
+    {
+      "item": "jacket",
+      "available": 0,
+      "reserved": 0,
+      "inTransit": 0,
+      "delivered": 0
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+{
+  "places": [
+    {
+      "id": "C1",
+      "name": "Campus",
+      "role": "collection"
+    },
+    {
+      "id": "A",
+      "name": "Shelter A",
+      "role": "shelter"
+    }
+  ],
+  "bundles": [
+    {
+      "id": "B1",
+      "pointId": "C1",
+      "item": "blanket",
+      "quantity": 30,
+      "status": "in_transit",
+      "version": 2
+    }
+  ],
+  "requests": [
+    {
+      "id": "OLD",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 0,
+      "allocated": 30,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N00",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N01",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N02",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N03",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N04",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N05",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N06",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N07",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N08",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N09",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N10",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N11",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N12",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N13",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N14",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N15",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N16",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N17",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N18",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N19",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N20",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N21",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N22",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N23",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N24",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N25",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N26",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N27",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N28",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "N29",
+      "shelterId": "A",
+      "item": "blanket",
+      "target": 1,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    }
+  ],
+  "assignments": [
+    {
+      "id": "AS1",
+      "bundleId": "B1",
+      "volunteerId": "v1",
+      "status": "in_transit",
+      "needsReview": true,
+      "version": 2,
+      "stops": [
+        {
+          "requestId": "OLD",
+          "quantity": 30,
+          "delivered": 0
+        }
+      ]
+    }
+  ],
+  "inventory": [
+    {
+      "item": "blanket",
+      "available": 0,
+      "reserved": 0,
+      "inTransit": 30,
+      "delivered": 0
+    },
+    {
+      "item": "jacket",
+      "available": 0,
+      "reserved": 0,
+      "inTransit": 0,
+      "delivered": 0
+    }
+  ]
+}

@@ -15,3 +15,4 @@ dist/
 *.db
 *.db-*
 *.sqlite*
+dynamodb-local-metadata.json
