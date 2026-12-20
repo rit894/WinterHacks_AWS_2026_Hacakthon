@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Boxes, PlusCircle } from "lucide-react";
 import { useBoard } from "../../hooks/useBoard.ts";
-import { useSession } from "../../app/SessionContext.tsx";
+import { useSession } from "../../app/useSession.ts";
 import {
   ITEM_KINDS,
   isPositiveInteger,

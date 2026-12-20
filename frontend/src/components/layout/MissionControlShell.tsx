@@ -14,7 +14,7 @@ import {
   Snowflake,
   X,
 } from "lucide-react";
-import { useSession } from "../../app/SessionContext.tsx";
+import { useSession } from "../../app/useSession.ts";
 import { useBoard } from "../../hooks/useBoard.ts";
 import {
   LOCAL_DEMO_IDENTITIES,

@@ -9,7 +9,7 @@ import {
   Upload,
 } from "lucide-react";
 import { useBoard } from "../../hooks/useBoard.ts";
-import { useSession } from "../../app/SessionContext.tsx";
+import { useSession } from "../../app/useSession.ts";
 import {
   getAssignmentOutstandingLoad,
   type Assignment,
@@ -121,15 +121,16 @@ export function RedistributionPage() {
   }
 
   async function handleQueryLoopbackAdapter() {
-    if (!activeAssignment) return;
+    if (!activeAssignment || role !== "coordinator" || dataSourceMode !== "live") return;
     clearPreview();
     setParseError(null);
     setCommitError(null);
     setCommitSuccess(null);
     try {
-      const result = await requestPlannerRedistributionViaAdapter(board, activeAssignment.id);
+      const snapshot = await getBoard(session);
+      const result = await requestPlannerRedistributionViaAdapter(snapshot, activeAssignment.id);
       setEnvelope(result);
-      setFreshness(verifyProposalFreshnessAgainstBoard(result.data, board));
+      setFreshness(verifyProposalFreshnessAgainstBoard(result.data, snapshot));
     } catch (err) {
       setParseError(err instanceof Error ? err.message : "Loopback planner adapter error.");
     }
@@ -346,11 +347,11 @@ export function RedistributionPage() {
               <button
                 type="button"
                 className="wr-btn wr-btn-secondary"
-                disabled={!activeAssignment}
+                disabled={!activeAssignment || role !== "coordinator" || dataSourceMode !== "live" || submitting}
                 onClick={() => void handleQueryLoopbackAdapter()}
               >
                 <GitBranch size={15} aria-hidden="true" />
-                Request from Loopback Adapter
+                Generate route preview
               </button>
             )}
           </div>

@@ -1,5 +1,5 @@
 import { AlertTriangle, RotateCcw, X } from "lucide-react";
-import { useSession } from "../../app/SessionContext.tsx";
+import { useSession } from "../../app/useSession.ts";
 
 export function UncertainAttemptsBar() {
   const { uncertainAttempts, identityKey, retryUncertainAttempt, dismissAttempt } = useSession();

@@ -1,13 +1,11 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import type { Receipt, UserRole } from "../contracts/api.ts";
+import type { UserRole } from "../contracts/api.ts";
 import {
   getDemoIdentity,
   getSessionIdentityKey,
@@ -25,50 +23,7 @@ import {
 } from "../services/idempotency.ts";
 import { ApiError, executeIdempotentMutation } from "../services/api.ts";
 
-export type DataSourceMode = "live" | "seed_fixture" | "review_fixture";
-
-export interface ReceiptLogEntry {
-  readonly receipt: Receipt;
-  readonly idempotencyKey: string;
-  readonly identityId: string;
-  readonly assignmentId: string;
-  readonly payload: {
-    readonly expectedVersion: number;
-    readonly requestId: string;
-    readonly quantity: number;
-  };
-  readonly confirmedAt: string;
-  readonly replayCount: number;
-}
-
-interface SessionContextValue {
-  readonly session: AuthSession;
-  readonly identityKey: string;
-  readonly role: UserRole;
-  readonly dataSourceMode: DataSourceMode;
-  readonly setDataSourceMode: (mode: DataSourceMode) => void;
-  readonly switchLocalIdentity: (id: LocalDemoUserId) => Promise<void>;
-  readonly setProductionToken: (token: string | null, roleHint: UserRole) => Promise<void>;
-  readonly attempts: readonly IdempotentAttempt[];
-  readonly uncertainAttempts: readonly IdempotentAttempt[];
-  readonly runTrackedMutation: <T>(params: {
-    label: string;
-    method: MutationMethod;
-    path: string;
-    payload: unknown;
-    idempotencyKey?: string;
-    onSuccess?: (result: T, attempt: IdempotentAttempt) => void;
-  }) => Promise<{ data: T; attempt: IdempotentAttempt }>;
-  readonly retryUncertainAttempt: (attemptId: string) => Promise<void>;
-  readonly dismissAttempt: (attemptId: string) => void;
-  readonly receiptHistory: readonly ReceiptLogEntry[];
-  readonly recordReceiptConfirmation: (entry: Omit<ReceiptLogEntry, "replayCount">) => void;
-  readonly incrementReceiptReplay: (receiptId: string) => void;
-  readonly announcement: string;
-  readonly announce: (message: string) => void;
-}
-
-const SessionContext = createContext<SessionContextValue | null>(null);
+import { SessionContext, type DataSourceMode, type ReceiptLogEntry, type SessionContextValue } from "./useSession.ts";
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -302,12 +257,4 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
-}
-
-export function useSession(): SessionContextValue {
-  const ctx = useContext(SessionContext);
-  if (!ctx) {
-    throw new Error("useSession must be used inside SessionProvider.");
-  }
-  return ctx;
 }

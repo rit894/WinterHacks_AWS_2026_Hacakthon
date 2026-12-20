@@ -355,7 +355,9 @@ export function getConfiguredLoopbackPlannerUrl(): string | null {
   }
   try {
     const parsed = new URL(raw);
-    if (parsed.hostname !== "127.0.0.1" && parsed.hostname !== "localhost") {
+    if (parsed.protocol !== "http:" || parsed.username || parsed.password ||
+        parsed.pathname !== "/" || parsed.search || parsed.hash ||
+        (parsed.hostname !== "127.0.0.1" && parsed.hostname !== "localhost")) {
       // Guardrail: never send board snapshots to an unapproved remote planner host.
       return null;
     }
@@ -378,6 +380,8 @@ export async function requestPlannerRedistributionViaAdapter(
 
   const response = await fetch(`${base}/redistribute`, {
     method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify({ board, assignmentId }),
   });

@@ -7,7 +7,7 @@ import {
   PackageCheck,
 } from "lucide-react";
 import { useBoard } from "../../hooks/useBoard.ts";
-import { useSession } from "../../app/SessionContext.tsx";
+import { useSession } from "../../app/useSession.ts";
 import {
   ITEM_KINDS,
   URGENCY_LEVELS,

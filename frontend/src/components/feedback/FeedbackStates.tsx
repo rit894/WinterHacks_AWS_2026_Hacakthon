@@ -1,6 +1,6 @@
 import { AlertCircle, Database, RefreshCw, Wrench } from "lucide-react";
 import { describeApiError } from "../../services/api.ts";
-import { useSession } from "../../app/SessionContext.tsx";
+import { useSession } from "../../app/useSession.ts";
 
 export function LoadingPanel({ message = "Loading authoritative board from backend..." }: { message?: string }) {
   return (

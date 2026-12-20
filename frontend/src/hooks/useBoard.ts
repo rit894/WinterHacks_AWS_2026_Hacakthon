@@ -5,7 +5,7 @@ import {
   RITH_SEED_BOARD_FIXTURE,
 } from "../contracts/devFixtures.ts";
 import { getBoard } from "../services/api.ts";
-import { useSession } from "../app/SessionContext.tsx";
+import { useSession } from "../app/useSession.ts";
 
 function scopeFixtureForSession(
   fixture: Board,
