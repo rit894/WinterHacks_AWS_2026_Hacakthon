@@ -12,6 +12,14 @@ import {
   prepareAttemptRetry,
 } from "../services/idempotency.ts";
 
+import { ApiError, describeApiError } from "../services/api.ts";
+
+it("distinguishes a missing API address from an uncertain write", () => {
+  const result = describeApiError(new ApiError("No API", 0, "missing_base_url"));
+  expect(result.isUncertain).toBe(false);
+  expect(result.guidance).toContain("VITE_API_BASE_URL");
+});
+
 describe("auth header isolation", () => {
   it("sends X-Demo-User only in local mode and never sends Authorization", () => {
     const session: AuthSession = {

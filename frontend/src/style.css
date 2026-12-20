@@ -727,3 +727,22 @@ h3 {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Shrink grid tracks around long receipt IDs, planner commands and scrollable tables. */
+.wr-content :where(section, div, article, form, pre, fieldset) {
+  min-width: 0;
+}
+.wr-content :where(code, .mono, .wr-banner, h1, h2, h3) {
+  overflow-wrap: anywhere;
+}
+.wr-content pre {
+  overflow-x: auto;
+}
+@media (max-width: 600px) {
+  .wr-topbar { position: static; }
+  .wr-topbar-right, .wr-topbar-right > div { width: 100%; flex-wrap: wrap; }
+  .wr-topbar-right .wr-select { max-width: 100%; }
+  .wr-content { padding-inline: 12px; }
+  .wr-panel, .wr-panel-elevated { padding: 12px; }
+  .wr-content .wr-btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+}

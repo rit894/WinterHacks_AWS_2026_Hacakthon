@@ -125,6 +125,13 @@ export function describeApiError(error: unknown): {
         isUncertain: true,
       };
     case 0:
+      if (error.code === "missing_base_url") {
+        return {
+          status: 0, code: error.code, title: "API address missing",
+          guidance: "Set VITE_API_BASE_URL in frontend/.env and restart Vite or rebuild. No request was sent.",
+          isUncertain: false,
+        };
+      }
       return {
         status: 0,
         code: error.code,
