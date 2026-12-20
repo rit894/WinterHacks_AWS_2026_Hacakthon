@@ -161,27 +161,24 @@ export function DemoEvidencePage() {
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
           <Zap size={18} style={{ color: "var(--wr-warm-amber)" }} aria-hidden="true" />
           <div>
-            <p className="wr-eyebrow">Demo A · Concurrent Claim Mutual Exclusion</p>
+            <p className="wr-eyebrow">Demo A · Preventing Double Pickups</p>
             <h2 style={{ margin: "2px 0 0", fontSize: 18 }}>
-              Simultaneous Volunteer Claim Runner (demo-volunteer-1 vs demo-volunteer-2)
+              Two Volunteers Claim at the Same Time (Volunteer 1 vs Volunteer 2)
             </h2>
           </div>
         </div>
 
         <p style={{ margin: "0 0 14px", fontSize: 13, color: "#cbd5e1" }}>
-          Dispatches two parallel <code className="mono">POST /bundles/&#123;id&#125;/claim</code>{" "}
-          requests with distinct volunteers and distinct <code className="mono">Idempotency-Key</code>{" "}
-          headers against the real backend. Displays observed HTTP responses (expected: one{" "}
-          <code className="mono">200</code> winner and one <code className="mono">409</code> conflict)
-          — never predetermined animations.
+          Sends two claim requests at the exact same moment from two different volunteers with
+          separate duplicate-protection keys. Shows the real server responses (expected: one{" "}
+          <strong>success (200)</strong> and one <strong>conflict (409)</strong>) — never a fake animation.
         </p>
 
         {availableBundles.length === 0 ? (
           <div className="wr-banner wr-banner-info">
             <span>
-              No available bundle currently on the board. Register a bundle as Coordinator (or
-              restart <code className="mono">.\scripts\run_local.ps1</code> for fresh seed{" "}
-              <code className="mono">B1</code>) to run a live race.
+              No available bundle currently on the board. Add a new donation as Coordinator (or
+              restart the local demo for a fresh starting bundle) to run another live race.
             </span>
           </div>
         ) : (
@@ -284,9 +281,9 @@ export function DemoEvidencePage() {
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
           <FlaskConical size={18} style={{ color: "var(--wr-ice-cyan)" }} aria-hidden="true" />
           <div>
-            <p className="wr-eyebrow">Demo C · Conservation & Idempotent Receipt Replay</p>
+            <p className="wr-eyebrow">Demo C · Every Blanket Accounted For</p>
             <h2 style={{ margin: "2px 0 0", fontSize: 18 }}>
-              Scripted 50-Blanket Fixture Expectations vs Observed Board
+              50-Blanket Walkthrough Plan vs Live Totals
             </h2>
           </div>
         </div>
@@ -313,7 +310,7 @@ export function DemoEvidencePage() {
           <table className="wr-table">
             <thead>
               <tr>
-                <th>Reference Scripted Stage (Illustrative Fixture)</th>
+                <th>Planned Step (50-Blanket Story)</th>
                 <th>Available</th>
                 <th>Reserved</th>
                 <th>In Transit</th>
@@ -340,7 +337,7 @@ export function DemoEvidencePage() {
 
         {/* Receipt Replay Control */}
         <div style={{ marginTop: 16, borderTop: "1px solid var(--wr-line)", paddingTop: 14 }}>
-          <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>Idempotent Receipt Replay Verification</h3>
+          <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>Safe Duplicate-Receipt Check</h3>
           {replayStatus && (
             <div className="wr-banner wr-banner-success" style={{ marginBottom: 10 }}>
               <span>{replayStatus}</span>
@@ -349,8 +346,7 @@ export function DemoEvidencePage() {
           {receiptHistory.length === 0 ? (
             <p style={{ margin: 0, fontSize: 13, color: "var(--wr-muted)" }}>
               Confirm a delivery receipt in <strong>Shelters &amp; Receipts</strong> first, then
-              replay the exact same <code className="mono">Idempotency-Key</code> here to prove
-              DynamoDB does not double-count delivered blankets.
+              resend the exact same confirmation here to prove blankets are never counted twice.
             </p>
           ) : (
             <div style={{ display: "grid", gap: 8 }}>
@@ -396,11 +392,11 @@ export function DemoEvidencePage() {
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 10, marginBottom: 14 }}>
           {[
-            { title: "1. Browser SPA", desc: "React + Vite + TypeScript (mnss). Lazy 3D landing + Mission Control." },
-            { title: "2. API Gateway + Cognito", desc: "SAM HTTP API with CognitoJwt authorizer (1h access tokens, 3 groups)." },
-            { title: "3. AWS Lambda (Python)", desc: "9-route handler, server-owned USER# verification, role/shelter RBAC." },
-            { title: "4. DynamoDB Single Table", desc: "TransactWriteItems, optimistic versions, 7-day IDEMP# replay." },
-            { title: "5. RVVK Planner CLI", desc: "Pure deterministic redistribution & freshness engine (advisory only)." },
+            { title: "1. Web Dashboard", desc: "React web app with an interactive story page and role-based dashboards." },
+            { title: "2. API & Sign-In (AWS Design)", desc: "Planned API Gateway + Cognito sign-in with three roles (Coordinator, Volunteer, Shelter Manager)." },
+            { title: "3. Backend Logic (Python)", desc: "Nine protected actions enforcing permissions, shelter access, and version checks." },
+            { title: "4. Single-Table Database", desc: "Atomic transactions so two people never claim the same bundle or double-count receipts." },
+            { title: "5. Route Planner", desc: "Suggests fair, valid splits when shelter needs change (never commits without approval)." },
           ].map((node) => (
             <div key={node.title} className="wr-panel-elevated" style={{ padding: 14 }}>
               <strong style={{ color: "var(--wr-ice-cyan)", fontSize: 13 }}>{node.title}</strong>
@@ -415,11 +411,10 @@ export function DemoEvidencePage() {
           <div style={{ display: "flex", gap: 10 }}>
             <ShieldCheck size={18} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
             <div>
-              <strong>Honest Verification Boundary:</strong> Local hackathon verification uses
-              Rith&apos;s loopback HTTP adapter (<code className="mono">X-Demo-User</code>) and
-              in-memory <strong>DynamoDB Local</strong>. Live AWS Cognito sign-in, live API
-              Gateway JWT validation, IAM policies, cloud deployment, and hosted planner CLI
-              execution are <strong>UNVERIFIED</strong> and not claimed as deployed AWS.
+              <strong>Local Demo Notice:</strong> This demo runs locally on this computer using a
+              simulated user switcher and an in-memory <strong>DynamoDB Local</strong> database.
+              Live cloud deployment, real Cognito sign-in, and cloud security settings have{" "}
+              <strong>not been deployed or tested on AWS</strong>.
             </div>
           </div>
         </div>
@@ -430,16 +425,16 @@ export function DemoEvidencePage() {
         <section className="wr-panel" aria-label="Session mutation log">
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
             <CheckCircle2 size={16} style={{ color: "var(--wr-success)" }} aria-hidden="true" />
-            <h2 style={{ margin: 0, fontSize: 16 }}>Recent Idempotent Mutation Attempts ({attempts.length})</h2>
+            <h2 style={{ margin: 0, fontSize: 16 }}>Recent Saved Actions ({attempts.length})</h2>
           </div>
           <div className="wr-table-wrap">
             <table className="wr-table">
               <thead>
                 <tr>
                   <th>Action</th>
-                  <th>Identity</th>
+                  <th>User</th>
                   <th>Endpoint</th>
-                  <th>Idempotency-Key</th>
+                  <th>Retry Key</th>
                   <th>Outcome</th>
                 </tr>
               </thead>

@@ -150,7 +150,7 @@ test("Redistribution page displays branching route SVG, enforces strict approval
 
   await expect(page.getByRole("heading", { name: /Redistribution Review Centre/i })).toBeVisible();
 
-  await page.getByRole("button", { name: /Fixture: READY \(A:20 \/ B:30\)/i }).click();
+  await page.getByRole("button", { name: /Sample: Ready Split \(A:20 \/ B:30\)/i }).click();
   await expect(page.getByRole("img", { name: /Proposed route branching preview/i })).toBeVisible();
   await expect(page.getByText(/Preview — nothing changed yet/i).first()).toBeVisible();
 
@@ -170,9 +170,9 @@ test("Redistribution page displays branching route SVG, enforces strict approval
     fullPage: false,
   });
 
-  // Verify INSUFFICIENT_CAPACITY removes Approve button
-  await page.getByRole("button", { name: /INSUFFICIENT_CAPACITY/i }).click();
-  await expect(page.getByText(/Exact shortage: 20 units/i)).toBeVisible();
+  // Verify Not Enough Space removes Approve button
+  await page.getByRole("button", { name: /Not Enough Space/i }).click();
+  await expect(page.getByText(/short by 20 units/i)).toBeVisible();
   await expect(page.getByRole("button", { name: /Approve & Commit Reallocation/i })).toHaveCount(0);
 });
 
@@ -186,7 +186,7 @@ test("Demo Evidence page renders live tools and honest AWS boundary and passes a
   await expect(
     page.getByRole("heading", { name: /Demo Evidence & Architecture Console/i }),
   ).toBeVisible();
-  await expect(page.getByText(/Honest Verification Boundary/i)).toBeVisible();
+  await expect(page.getByText(/Local Demo Notice/i)).toBeVisible();
 
   const axe = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa"])

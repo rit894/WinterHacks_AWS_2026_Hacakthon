@@ -44,7 +44,7 @@ export const LOCAL_DEMO_IDENTITIES: readonly DemoIdentityDescriptor[] = [
     label: "Volunteer 1",
     role: "volunteer",
     subject: "demo-v1",
-    scopeSummary: "Available bundles & own assignments (subject demo-v1)",
+    scopeSummary: "Available bundles & own assignments",
     shelterIds: [],
   },
   {
@@ -52,7 +52,7 @@ export const LOCAL_DEMO_IDENTITIES: readonly DemoIdentityDescriptor[] = [
     label: "Volunteer 2",
     role: "volunteer",
     subject: "demo-v2",
-    scopeSummary: "Independent volunteer for claim-race verification (subject demo-v2)",
+    scopeSummary: "Second volunteer for testing simultaneous claims",
     shelterIds: [],
   },
   {

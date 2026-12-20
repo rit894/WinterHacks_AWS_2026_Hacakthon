@@ -96,7 +96,7 @@ export function parseRedistributionProposalJson(raw: string): RedistributionProp
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error("Invalid JSON: paste the canonical stdout JSON from RVVK redistribute.");
+    throw new Error("Invalid JSON: paste the saved route plan JSON output.");
   }
 
   if (!parsed || typeof parsed !== "object") {
@@ -166,7 +166,7 @@ export function parseClaimRecommendationJson(raw: string): ClaimRecommendationRe
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error("Invalid JSON: paste stdout JSON from RVVK recommend-claims.");
+    throw new Error("Invalid JSON: paste the saved claim suggestion JSON output.");
   }
   if (!parsed || typeof parsed !== "object") {
     throw new Error("Claim recommendation JSON must be an object.");
@@ -374,7 +374,7 @@ export async function requestPlannerRedistributionViaAdapter(
   const base = getConfiguredLoopbackPlannerUrl();
   if (!base) {
     throw new Error(
-      "No approved loopback planner adapter is configured (VITE_PLANNER_BASE_URL). Use RVVK CLI JSON import or development fixtures.",
+      "The automatic Route Planner isn't connected right now. Import a saved plan manually or explore sample scenarios.",
     );
   }
 
@@ -393,7 +393,7 @@ export async function requestPlannerRedistributionViaAdapter(
   return {
     data: proposal,
     source: "http_adapter",
-    sourceLabel: `Loopback planner adapter (${base})`,
+    sourceLabel: "Built-in Route Planner",
     loadedAt: new Date().toISOString(),
   };
 }

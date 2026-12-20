@@ -7,7 +7,7 @@ export function UncertainAttemptsBar() {
   if (uncertainAttempts.length === 0) return null;
 
   return (
-    <section aria-label="Uncertain mutation outcomes" style={{ display: "grid", gap: 10 }}>
+    <section aria-label="Unconfirmed actions" style={{ display: "grid", gap: 10 }}>
       {uncertainAttempts.map((attempt) => {
         const sameIdentity = attempt.identityId === identityKey;
         return (
@@ -15,16 +15,16 @@ export function UncertainAttemptsBar() {
             <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
               <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
               <div>
-                <strong>Outcome uncertain — safe idempotent retry preserved</strong>
+                <strong>Connection interrupted — safe retry saved</strong>
                 <p style={{ margin: "4px 0 0" }}>
-                  {attempt.label} (<code className="mono">{attempt.method} {attempt.path}</code>)
-                  failed with status <code className="mono">{attempt.lastStatus ?? 0}</code>. Key{" "}
-                  <code className="mono">{attempt.idempotencyKey}</code> is preserved (attempt #
-                  {attempt.attemptCount}). Do not create a new key for this intent.
+                  {attempt.label} did not receive a clear response (status{" "}
+                  <code className="mono">{attempt.lastStatus ?? 0}</code>). Your duplicate-protection
+                  key <code className="mono">{attempt.idempotencyKey}</code> is saved (attempt #
+                  {attempt.attemptCount}) so retrying will never double-count it.
                 </p>
                 {!sameIdentity && (
                   <p style={{ margin: "4px 0 0", fontWeight: 600 }}>
-                    Switch back to <code className="mono">{attempt.identityId}</code> to retry safely.
+                    Switch back to the original user before retrying.
                   </p>
                 )}
               </div>
@@ -37,7 +37,7 @@ export function UncertainAttemptsBar() {
                 onClick={() => void retryUncertainAttempt(attempt.id)}
               >
                 <RotateCcw size={14} aria-hidden="true" />
-                Retry exact key
+                Retry safely
               </button>
               <button
                 type="button"

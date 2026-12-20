@@ -528,8 +528,8 @@ export function SheltersPage() {
 
         {receiptHistory.length === 0 ? (
           <p style={{ margin: 0, color: "var(--wr-muted)", fontSize: 13 }}>
-            Confirmed receipts appear here and stay visible even after a completed assignment
-            disappears from the active <code className="mono">/board</code>.
+            Confirmed receipts stay visible here even after a delivery finishes and leaves the
+            active board.
           </p>
         ) : (
           <div className="wr-table-wrap">
@@ -541,7 +541,7 @@ export function SheltersPage() {
                   <th>Request</th>
                   <th>Quantity</th>
                   <th>Received By</th>
-                  <th>Idempotency-Key</th>
+                  <th>Retry Key</th>
                   <th>Replays</th>
                 </tr>
               </thead>

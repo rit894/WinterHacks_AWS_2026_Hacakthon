@@ -99,7 +99,7 @@ export function AssignmentsPage() {
         payload: { expectedVersion: assignment.version },
       });
       setSuccessMessage(
-        `Pickup confirmed: Assignment ${data.id} is now in_transit (v${data.version}).`,
+        `Pickup confirmed: Run ${data.id} is now on the way (v${data.version}).`,
       );
     } catch (err) {
       setError(err);
@@ -137,7 +137,7 @@ export function AssignmentsPage() {
       const parsed = parseClaimRecommendationJson(cliJsonDraft);
       setClaimRec({
         data: parsed,
-        sourceLabel: "Imported RVVK CLI JSON (recommend-claims)",
+        sourceLabel: "Imported claim suggestions",
         isFixture: false,
       });
     } catch (err) {
@@ -153,8 +153,8 @@ export function AssignmentsPage() {
           Whole-Bundle Claims & Active Runs
         </h1>
         <p style={{ margin: 0, color: "var(--wr-muted)", fontSize: 14 }}>
-          Backend DynamoDB transactions enforce single-winner atomic claims. Buttons disable while
-          pending to prevent duplicate clicks; conflicts refresh automatically.
+          Atomic database rules ensure only one volunteer can claim a bundle at a time. Buttons
+          lock while saving to prevent accidental double-clicks, and conflicts refresh automatically.
         </p>
       </div>
 
@@ -183,13 +183,13 @@ export function AssignmentsPage() {
               onClick={() =>
                 setClaimRec({
                   data: RVVK_CLAIM_RECOMMENDATION_FIXTURE,
-                  sourceLabel: "DEVELOPMENT FIXTURE — RVVK recommend_claims_ready.json",
+                  sourceLabel: "Sample suggestion (preview only)",
                   isFixture: true,
                 })
               }
             >
               <Sparkles size={15} aria-hidden="true" />
-              Preview RVVK Claim Fixture
+              Preview Sample Suggestion
             </button>
           </div>
 
@@ -274,10 +274,10 @@ export function AssignmentsPage() {
             </div>
           )}
 
-          {/* Optional RVVK recommend-claims CLI import */}
+          {/* Optional manual claim recommendation import */}
           <details style={{ marginTop: 16 }}>
             <summary style={{ cursor: "pointer", fontSize: 13, color: "var(--wr-ice-cyan)", fontWeight: 600 }}>
-              Import RVVK recommend-claims CLI JSON (advisory preview)
+              Import claim suggestions manually (advanced)
             </summary>
             <div style={{ marginTop: 12, display: "grid", gap: 10 }}>
               <code className="mono" style={{ fontSize: 12, color: "var(--wr-muted)" }}>
@@ -285,7 +285,7 @@ export function AssignmentsPage() {
               </code>
               <textarea
                 className="wr-textarea"
-                placeholder='Paste JSON output from "python -B -m backend.algorithms.cli recommend-claims ..."'
+                placeholder="Paste saved claim suggestion JSON here"
                 value={cliJsonDraft}
                 onChange={(e) => setCliJsonDraft(e.target.value)}
               />

@@ -74,7 +74,7 @@ export function MissionControlShell() {
 
   const connectionLabel =
     dataSourceMode !== "live"
-      ? "Fixture Preview"
+      ? "Sample Preview"
       : boardQuery.isError
         ? "API Offline"
         : boardQuery.isFetching
@@ -148,11 +148,11 @@ export function MissionControlShell() {
         <div className="wr-sidebar-footer">
           <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--wr-snow)" }}>
             <ShieldCheck size={14} style={{ color: "var(--wr-ice-cyan)" }} aria-hidden="true" />
-            <span>{session.mode === "local" ? "LOCAL DEMO MODE" : "COGNITO BEARER MODE"}</span>
+            <span>{session.mode === "local" ? "LOCAL DEMO MODE" : "SIGNED-IN MODE"}</span>
           </div>
           <p style={{ margin: 0, lineHeight: 1.5 }}>
-            Server authorization is authoritative. Switching identities clears all cached board
-            data immediately.
+            Permissions are enforced by the server. Switching users clears saved screen data
+            immediately.
           </p>
           <p style={{ margin: 0, fontStyle: "italic", color: "#cbd5e1" }}>
             Every blanket. Every mile. Every life matters.
@@ -181,7 +181,7 @@ export function MissionControlShell() {
             {session.mode === "local" ? (
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", maxWidth: "100%" }}>
                 <label htmlFor="demo-identity-select" className="wr-eyebrow">
-                  X-Demo-User
+                  Demo user
                 </label>
                 <select
                   id="demo-identity-select"
@@ -192,7 +192,7 @@ export function MissionControlShell() {
                 >
                   {LOCAL_DEMO_IDENTITIES.map((entry) => (
                     <option key={entry.id} value={entry.id}>
-                      {entry.label} ({entry.id})
+                      {entry.label}
                     </option>
                   ))}
                 </select>
@@ -240,9 +240,9 @@ export function MissionControlShell() {
                 setDataSourceMode(e.target.value as "live" | "seed_fixture" | "review_fixture")
               }
             >
-              <option value="live">Live API</option>
-              <option value="seed_fixture">Fixture: Seed (50 avail)</option>
-              <option value="review_fixture">Fixture: Needs Review</option>
+              <option value="live">Live Data</option>
+              <option value="seed_fixture">Sample: Fresh Start (50 available)</option>
+              <option value="review_fixture">Sample: Needs Review</option>
             </select>
 
             <button

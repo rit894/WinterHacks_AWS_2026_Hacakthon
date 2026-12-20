@@ -112,8 +112,8 @@ export const RITH_REVIEW_BOARD_FIXTURE: Board = {
 
 export const RVVK_PROPOSAL_FIXTURES: Readonly<Record<string, { label: string; description: string; proposal: RedistributionProposal }>> = {
   ready_20_30: {
-    label: "RVVK Fixture · READY (A: 20 / B: 30)",
-    description: "Mirrors RVVK docs/planner_examples/redistribute_ready_20_30.json",
+    label: "Sample · Ready Split (A: 20 / B: 30)",
+    description: "Sample plan splitting 50 blankets: 20 to Shelter A and 30 to Shelter B",
     proposal: {
       assignmentId: "AS1",
       captured: {
@@ -164,8 +164,8 @@ export const RVVK_PROPOSAL_FIXTURES: Readonly<Record<string, { label: string; de
     },
   },
   insufficient_capacity: {
-    label: "RVVK Fixture · INSUFFICIENT_CAPACITY (Shortage 20)",
-    description: "Mirrors RVVK docs/planner_examples/redistribute_insufficient.json",
+    label: "Sample · Not Enough Space (20 short)",
+    description: "Sample plan showing a 20-unit capacity shortage",
     proposal: {
       assignmentId: "AS1",
       captured: {
@@ -210,8 +210,8 @@ export const RVVK_PROPOSAL_FIXTURES: Readonly<Record<string, { label: string; de
     },
   },
   limit_exceeded: {
-    label: "RVVK Fixture · LIMIT_EXCEEDED (>30 destinations)",
-    description: "Mirrors RVVK docs/planner_examples/redistribute_limit_exceeded.json",
+    label: "Sample · Too Many Stops (>30)",
+    description: "Sample plan exceeding the 30-stop limit for a single update",
     proposal: {
       assignmentId: "AS1",
       captured: {
@@ -257,8 +257,8 @@ export const RVVK_PROPOSAL_FIXTURES: Readonly<Record<string, { label: string; de
     },
   },
   removed_destination: {
-    label: "RVVK Fixture · READY with Removed Destination (A -> 0, B -> 50)",
-    description: "Mirrors RVVK docs/planner_examples/proposal_removed_dest.json",
+    label: "Sample · Removed Stop (A → 0, B → 50)",
+    description: "Sample plan moving all 50 blankets from Shelter A to Shelter B",
     proposal: {
       assignmentId: "AS1",
       captured: {

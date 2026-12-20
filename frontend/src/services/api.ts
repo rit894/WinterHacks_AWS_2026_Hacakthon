@@ -80,7 +80,7 @@ export function describeApiError(error: unknown): {
         status: 400,
         code: error.code,
         title: "Invalid input (400)",
-        guidance: `${error.message} Verify positive integer quantities, versions, and Idempotency-Key.`,
+        guidance: `${error.message} Check that quantities are positive whole numbers and refresh if needed.`,
         isUncertain: false,
       };
     case 401:
@@ -88,7 +88,7 @@ export function describeApiError(error: unknown): {
         status: 401,
         code: error.code,
         title: "Authentication required (401)",
-        guidance: `${error.message} Select a recognized local demo identity or provide a valid Cognito access token.`,
+        guidance: `${error.message} Choose a demo user or sign in with a valid token.`,
         isUncertain: false,
       };
     case 403:
@@ -121,7 +121,7 @@ export function describeApiError(error: unknown): {
         code: error.code,
         title: "Service unavailable — outcome uncertain (503)",
         guidance:
-          "The backend may have committed this operation before failing to respond. Retry with the exact same Idempotency-Key and payload.",
+          "The server may have already saved this action before the connection dropped. Retry safely using the saved key — it will not count twice.",
         isUncertain: true,
       };
     case 0:
@@ -137,7 +137,7 @@ export function describeApiError(error: unknown): {
         code: error.code,
         title: "Network error or timeout — outcome uncertain",
         guidance:
-          "No response was received from the API. Preserve the original Idempotency-Key and retry the exact same intent.",
+          "No response was received from the server. Your saved retry key lets you retry safely without duplicating this action.",
         isUncertain: true,
       };
     default:

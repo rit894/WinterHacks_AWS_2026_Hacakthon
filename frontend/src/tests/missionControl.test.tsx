@@ -55,7 +55,7 @@ describe("Mission Control workflows & isolation", () => {
     });
     expect(observedHeaders).toContain("demo-coordinator");
 
-    const selector = screen.getByLabelText(/X-Demo-User/i);
+    const selector = screen.getByLabelText(/Demo user/i);
     await user.selectOptions(selector, "demo-volunteer-1");
 
     await waitFor(() => {
@@ -79,12 +79,12 @@ describe("Mission Control workflows & isolation", () => {
       expect(screen.getByText(/Redistribution Review Centre/i)).toBeInTheDocument();
     });
 
-    await user.click(screen.getByRole("button", { name: /INSUFFICIENT_CAPACITY/i }));
-    expect(screen.getByText(/Exact shortage: 20 units/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Not Enough Space/i }));
+    expect(screen.getByText(/short by 20 units/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Approve & Commit Reallocation/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /LIMIT_EXCEEDED/i }));
-    expect(screen.getByText(/30-Destination Limit Exceeded/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Too Many Stops/i }));
+    expect(screen.getByText(/Too many delivery stops \(limit is 30\)/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Approve & Commit Reallocation/i })).not.toBeInTheDocument();
   });
 
@@ -115,7 +115,7 @@ describe("Mission Control workflows & isolation", () => {
       expect(screen.getByText(/Whole-Bundle Claims & Active Runs/i)).toBeInTheDocument();
     });
 
-    await user.selectOptions(screen.getByLabelText(/X-Demo-User/i), "demo-volunteer-1");
+    await user.selectOptions(screen.getByLabelText(/Demo user/i), "demo-volunteer-1");
 
     const pickupBtn = await screen.findByRole("button", {
       name: /Pickup blocked \(under review\)/i,
@@ -170,7 +170,7 @@ describe("Mission Control workflows & isolation", () => {
       expect(screen.getByText(/Shelter Demand Monitoring/i)).toBeInTheDocument();
     });
 
-    await user.selectOptions(screen.getByLabelText(/X-Demo-User/i), "demo-manager-a");
+    await user.selectOptions(screen.getByLabelText(/Demo user/i), "demo-manager-a");
 
     const qtyInput = await screen.findByLabelText(/Received Quantity/i);
     await user.clear(qtyInput);

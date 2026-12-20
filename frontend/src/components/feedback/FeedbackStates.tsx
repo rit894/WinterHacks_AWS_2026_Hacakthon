@@ -2,7 +2,7 @@ import { AlertCircle, Database, RefreshCw, Wrench } from "lucide-react";
 import { describeApiError } from "../../services/api.ts";
 import { useSession } from "../../app/useSession.ts";
 
-export function LoadingPanel({ message = "Loading authoritative board from backend..." }: { message?: string }) {
+export function LoadingPanel({ message = "Loading live inventory from server..." }: { message?: string }) {
   return (
     <section className="wr-panel" aria-busy="true" aria-live="polite">
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -10,7 +10,7 @@ export function LoadingPanel({ message = "Loading authoritative board from backe
         <div>
           <p style={{ margin: 0, fontWeight: 600 }}>{message}</p>
           <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--wr-muted)" }}>
-            Operational quantities are never fabricated while waiting for server responses.
+            Quantities are never guessed while waiting for the server.
           </p>
         </div>
       </div>
@@ -36,13 +36,13 @@ export function BoardErrorPanel({
           <h2 style={{ margin: 0, fontSize: 16 }}>{details.title}</h2>
           <p style={{ margin: "6px 0 10px", fontSize: 13 }}>{details.guidance}</p>
           <p style={{ margin: "0 0 12px", fontSize: 12, color: "#f8d7da" }}>
-            To run Rith&apos;s local backend on Windows: <code className="mono">.\scripts\run_local.ps1</code>{" "}
-            and serve this app at <code className="mono">http://localhost:5173</code>.
+            Make sure the local WarmRoute server is running, then click Retry. You can also explore
+            offline sample data below.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
             <button type="button" className="wr-btn wr-btn-primary" onClick={onRetry}>
               <RefreshCw size={15} aria-hidden="true" />
-              Retry live board
+              Retry live data
             </button>
             <button
               type="button"
@@ -50,7 +50,7 @@ export function BoardErrorPanel({
               onClick={() => setDataSourceMode("seed_fixture")}
             >
               <Database size={15} aria-hidden="true" />
-              Preview Seed Fixture (offline)
+              Preview Sample Start (offline)
             </button>
             <button
               type="button"
@@ -58,7 +58,7 @@ export function BoardErrorPanel({
               onClick={() => setDataSourceMode("review_fixture")}
             >
               <Wrench size={15} aria-hidden="true" />
-              Preview Needs-Review Fixture (offline)
+              Preview Needs-Review Sample (offline)
             </button>
           </div>
         </div>
@@ -74,15 +74,14 @@ export function FixtureModeBanner() {
   return (
     <div className="wr-banner wr-banner-warn" role="status">
       <div>
-        <strong>DEVELOPMENT FIXTURE PREVIEW — NOT LIVE BACKEND DATA.</strong>{" "}
-        Displaying mirrored{" "}
-        <code className="mono">
+        <strong>SAMPLE DATA PREVIEW — NOT LIVE DATA.</strong>{" "}
+        Showing{" "}
+        <span>
           {dataSourceMode === "seed_fixture"
-            ? "rith/examples/board.json (50 blankets available)"
-            : "50 blankets in transit · needsReview=true (A target 50 → 20)"}
-        </code>{" "}
-        for UI review while offline. Write mutations still target the configured live API and will
-        not mutate this fixture.
+            ? "a sample starting board (50 blankets available)"
+            : "a sample route flagged for review (50 blankets on the way; Shelter A lowered its target from 50 to 20)"}
+        </span>{" "}
+        for offline viewing. Changes are paused until you return to live data.
       </div>
       <button
         type="button"
@@ -90,7 +89,7 @@ export function FixtureModeBanner() {
         onClick={() => setDataSourceMode("live")}
         style={{ flexShrink: 0 }}
       >
-        Return to Live API
+        Return to Live Data
       </button>
     </div>
   );

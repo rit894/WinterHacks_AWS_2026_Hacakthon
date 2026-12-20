@@ -213,15 +213,14 @@ export function InventoryPage() {
           )}
           {dataSourceMode !== "live" && (
             <p style={{ margin: "10px 0 0", fontSize: 12, color: "var(--wr-warning)" }}>
-              Switch to Live API in the top bar to submit real donations to Rith&apos;s backend.
+              Switch to Live Data in the top bar to submit real donations.
             </p>
           )}
         </section>
       ) : (
         <div className="wr-banner wr-banner-info">
           <span>
-            Only the <strong>Coordinator</strong> role can register new donation bundles via{" "}
-            <code className="mono">POST /bundles</code>.
+            Only the <strong>Coordinator</strong> role can register new donation bundles.
           </span>
         </div>
       )}

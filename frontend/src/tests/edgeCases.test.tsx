@@ -66,7 +66,7 @@ describe("Master Brief §23 edge-case workflows", () => {
       expect(screen.getByText(/Whole-Bundle Claims & Active Runs/i)).toBeInTheDocument();
     });
 
-    await user.selectOptions(screen.getByLabelText(/X-Demo-User/i), "demo-volunteer-1");
+    await user.selectOptions(screen.getByLabelText(/Demo user/i), "demo-volunteer-1");
     const claimBtn = await screen.findByRole("button", { name: /Claim entire bundle/i });
     const callsBeforeClaim = boardCalls;
 
@@ -118,13 +118,13 @@ describe("Master Brief §23 edge-case workflows", () => {
     const submitBtn = await screen.findByRole("button", { name: /Register Bundle/i });
     await user.click(submitBtn);
 
-    const retryBtn = await screen.findByRole("button", { name: /Retry exact key/i });
-    expect(screen.getByText(/Outcome uncertain — safe idempotent retry preserved/i)).toBeInTheDocument();
+    const retryBtn = await screen.findByRole("button", { name: /Retry safely/i });
+    expect(screen.getByText(/Connection interrupted — safe retry saved/i)).toBeInTheDocument();
 
     await user.click(retryBtn);
 
     await waitFor(() => {
-      expect(screen.queryByRole("button", { name: /Retry exact key/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /Retry safely/i })).not.toBeInTheDocument();
     });
 
     expect(observedKeys).toHaveLength(2);
@@ -171,7 +171,7 @@ describe("Master Brief §23 edge-case workflows", () => {
       expect(screen.getByText(/Shelter Demand Monitoring/i)).toBeInTheDocument();
     });
 
-    await user.selectOptions(screen.getByLabelText(/X-Demo-User/i), "demo-manager-a");
+    await user.selectOptions(screen.getByLabelText(/Demo user/i), "demo-manager-a");
 
     const targetInput = await screen.findByLabelText(/New Target \(min 0\)/i);
     await user.clear(targetInput);

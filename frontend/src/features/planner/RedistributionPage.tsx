@@ -87,7 +87,7 @@ export function RedistributionPage() {
     setEnvelope({
       data: fixture.proposal,
       source: "rvvk_fixture",
-      sourceLabel: `DEVELOPMENT FIXTURE — ${fixture.label}`,
+      sourceLabel: `SAMPLE PREVIEW — ${fixture.label}`,
       loadedAt: new Date().toISOString(),
     });
     // Run immediate freshness check against current board snapshot
@@ -111,7 +111,7 @@ export function RedistributionPage() {
       setEnvelope({
         data: parsed,
         source: "cli_json_import",
-        sourceLabel: "Imported RVVK CLI JSON (redistribute)",
+        sourceLabel: "Imported route plan JSON",
         loadedAt: new Date().toISOString(),
       });
       setFreshness(verifyProposalFreshnessAgainstBoard(parsed, board));
@@ -132,7 +132,7 @@ export function RedistributionPage() {
       setEnvelope(result);
       setFreshness(verifyProposalFreshnessAgainstBoard(result.data, snapshot));
     } catch (err) {
-      setParseError(err instanceof Error ? err.message : "Loopback planner adapter error.");
+      setParseError(err instanceof Error ? err.message : "Route Planner connection error.");
     }
   }
 
@@ -181,7 +181,7 @@ export function RedistributionPage() {
       });
 
       setCommitSuccess(
-        `Committed route for ${data.id} (v${data.version}, needsReview=${String(data.needsReview)}). Stops: ${data.stops
+        `Saved new route for ${data.id} (v${data.version}${data.needsReview ? ", still flagged for review" : ", review cleared"}). Stops: ${data.stops
           .map((s) => `${s.requestId}: ${s.quantity}`)
           .join(", ")}.`,
       );
@@ -202,9 +202,8 @@ export function RedistributionPage() {
           Redistribution Review Centre
         </h1>
         <p style={{ margin: 0, color: "var(--wr-muted)", fontSize: 14 }}>
-          Vamsi&apos;s (RVVK) planner is strictly advisory (<strong>Preview — nothing changed yet</strong>).
-          Only an explicit Coordinator approval after a fresh board check commits via{" "}
-          <code className="mono">POST /assignments/&#123;id&#125;/reallocate</code>.
+          The Route Planner only suggests a new plan (<strong>Preview — nothing changed yet</strong>).
+          Nothing changes until a Coordinator approves it after checking the latest board.
         </p>
       </div>
 
@@ -213,9 +212,8 @@ export function RedistributionPage() {
           <div style={{ display: "flex", gap: 10 }}>
             <ShieldAlert size={18} aria-hidden="true" />
             <span>
-              Redistribution approval requires the <strong>Coordinator</strong> role. Switch to{" "}
-              <code className="mono">demo-coordinator</code> to inspect full-board snapshots and
-              approve route changes.
+              Approving a new route requires the <strong>Coordinator</strong> role. Switch to{" "}
+              <strong>Coordinator</strong> in the top bar to review the full board and approve changes.
             </span>
           </div>
         </div>
@@ -272,106 +270,112 @@ export function RedistributionPage() {
           </div>
         ) : (
           <p style={{ margin: 0, color: "var(--wr-muted)", fontSize: 13 }}>
-            No in-transit assignments currently on the board. You can still inspect RVVK proposal
-            states below using CLI JSON import or explicitly labelled fixtures.
+            No trips are on the road right now. You can still preview sample route plans below.
           </p>
         )}
       </section>
 
-      {/* Planner Transport Panel (Honest CLI / Optional Loopback Adapter / RVVK Fixtures) */}
-      <section className="wr-panel" aria-label="Planner transport and proposal input">
+      {/* Planner Transport Panel */}
+      <section className="wr-panel" aria-label="Route planner and proposal input">
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
           <Terminal size={18} style={{ color: "var(--wr-ice-cyan)" }} aria-hidden="true" />
           <div>
-            <p className="wr-eyebrow">RVVK Planner Transport</p>
-            <h2 style={{ margin: "2px 0 0", fontSize: 18 }}>Load Proposal for Review</h2>
+            <p className="wr-eyebrow">Route Planner</p>
+            <h2 style={{ margin: "2px 0 0", fontSize: 18 }}>Load Suggested Plan for Review</h2>
           </div>
         </div>
 
         <div className="wr-banner wr-banner-info" style={{ marginBottom: 14 }}>
           <div>
-            <strong>Transport status:</strong>{" "}
+            <strong>Planner status:</strong>{" "}
             {loopbackAdapterUrl ? (
               <>
-                Loopback preview adapter configured at{" "}
-                <code className="mono">{loopbackAdapterUrl}</code>.
+                Built-in Route Planner is connected and ready. Click{" "}
+                <strong>Generate route preview</strong> below — nothing changes until you approve.
               </>
             ) : (
               <>
-                Browsers cannot run Python CLI subprocesses directly and no loopback HTTP adapter is
-                configured (<code className="mono">VITE_PLANNER_BASE_URL</code> unset). Run Vamsi&apos;s
-                CLI command below and paste its JSON stdout, or inspect explicitly labelled RVVK
-                example fixtures.
+                The automatic Route Planner isn&apos;t connected in this session. You can import a
+                saved plan (advanced) or explore the sample scenarios below.
               </>
             )}
           </div>
         </div>
 
         <div style={{ display: "grid", gap: 12 }}>
-          <div style={{ background: "#081525", border: "1px solid var(--wr-line)", borderRadius: 8, padding: 12 }}>
-            <p className="wr-eyebrow" style={{ marginBottom: 6 }}>
-              Approved RVVK CLI Commands (Coordinator Board Snapshot)
-            </p>
-            <div className="mono" style={{ fontSize: 12, color: "var(--wr-ice-cyan)", display: "grid", gap: 4 }}>
-              <code>{buildCliRedistributeCommand(activeAssignment?.id ?? "AS1")}</code>
-              <code style={{ color: "var(--wr-muted)" }}>{buildCliFreshnessCommand()}</code>
-            </div>
-          </div>
-
-          <div>
-            <label htmlFor="cli-proposal-json" className="wr-label">
-              Paste RVVK `redistribute` JSON output
-            </label>
-            <textarea
-              id="cli-proposal-json"
-              className="wr-textarea"
-              placeholder='{"assignmentId":"...","status":"READY","requestBody":{...},"captured":{...}}'
-              value={cliJsonInput}
-              onChange={(e) => { clearPreview(); setCliJsonInput(e.target.value); }}
-            />
-          </div>
-
-          {parseError && (
-            <div className="wr-banner wr-banner-error" role="alert">
-              <span>{parseError}</span>
-            </div>
-          )}
-
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-            <button type="button" className="wr-btn wr-btn-primary" onClick={handleImportCliProposal}>
-              <Upload size={15} aria-hidden="true" />
-              Validate & Load CLI JSON
-            </button>
-
-            {loopbackAdapterUrl && (
+          {loopbackAdapterUrl && (
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
               <button
                 type="button"
-                className="wr-btn wr-btn-secondary"
+                className="wr-btn wr-btn-primary"
                 disabled={!activeAssignment || role !== "coordinator" || dataSourceMode !== "live" || submitting}
                 onClick={() => void handleQueryLoopbackAdapter()}
               >
                 <GitBranch size={15} aria-hidden="true" />
                 Generate route preview
               </button>
-            )}
-          </div>
+            </div>
+          )}
+
+          <details>
+            <summary style={{ cursor: "pointer", fontSize: 13, color: "var(--wr-ice-cyan)", fontWeight: 600 }}>
+              Import a saved plan manually (advanced)
+            </summary>
+            <div style={{ display: "grid", gap: 12, marginTop: 10 }}>
+              <div style={{ background: "#081525", border: "1px solid var(--wr-line)", borderRadius: 8, padding: 12 }}>
+                <p className="wr-eyebrow" style={{ marginBottom: 6 }}>
+                  Local planner helper commands
+                </p>
+                <div className="mono" style={{ fontSize: 12, color: "var(--wr-ice-cyan)", display: "grid", gap: 4 }}>
+                  <code>{buildCliRedistributeCommand(activeAssignment?.id ?? "AS1")}</code>
+                  <code style={{ color: "var(--wr-muted)" }}>{buildCliFreshnessCommand()}</code>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="cli-proposal-json" className="wr-label">
+                  Paste saved route plan JSON
+                </label>
+                <textarea
+                  id="cli-proposal-json"
+                  className="wr-textarea"
+                  placeholder='{"assignmentId":"...","status":"READY","requestBody":{...},"captured":{...}}'
+                  value={cliJsonInput}
+                  onChange={(e) => { clearPreview(); setCliJsonInput(e.target.value); }}
+                />
+              </div>
+
+              {parseError && (
+                <div className="wr-banner wr-banner-error" role="alert">
+                  <span>{parseError}</span>
+                </div>
+              )}
+
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+                <button type="button" className="wr-btn wr-btn-secondary" onClick={handleImportCliProposal}>
+                  <Upload size={15} aria-hidden="true" />
+                  Validate & Load Plan
+                </button>
+              </div>
+            </div>
+          </details>
 
           <div style={{ borderTop: "1px solid var(--wr-line)", paddingTop: 12 }}>
             <p className="wr-eyebrow" style={{ marginBottom: 8 }}>
-              Explicitly Labelled RVVK Example Fixtures (UI Verification Only)
+              Sample Scenarios (Preview Only — Does Not Change Live Data)
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <button type="button" className="wr-btn wr-btn-secondary" onClick={() => loadFixture("ready_20_30")}>
-                Fixture: READY (A:20 / B:30)
+                Sample: Ready Split (A:20 / B:30)
               </button>
               <button type="button" className="wr-btn wr-btn-secondary" onClick={() => loadFixture("insufficient_capacity")}>
-                Fixture: INSUFFICIENT_CAPACITY (Shortage 20)
+                Sample: Not Enough Space (20 short)
               </button>
               <button type="button" className="wr-btn wr-btn-secondary" onClick={() => loadFixture("limit_exceeded")}>
-                Fixture: LIMIT_EXCEEDED (&gt;30 stops)
+                Sample: Too Many Stops (&gt;30)
               </button>
               <button type="button" className="wr-btn wr-btn-secondary" onClick={() => loadFixture("removed_destination")}>
-                Fixture: Removed Destination (A→0, B→50)
+                Sample: Removed Stop (A→0, B→50)
               </button>
               <button
                 type="button"
@@ -381,7 +385,7 @@ export function RedistributionPage() {
                   setFreshness(RVVK_STALE_FRESHNESS_FIXTURE);
                 }}
               >
-                Fixture: STALE_SNAPSHOT
+                Sample: Outdated Plan
               </button>
             </div>
           </div>
@@ -414,25 +418,39 @@ export function RedistributionPage() {
                       ? "error"
                       : "warn"
                 }
-                label={proposal.status}
+                label={
+                  proposal.status === "READY"
+                    ? "Ready to approve"
+                    : proposal.status === "INSUFFICIENT_CAPACITY"
+                      ? "Not enough space"
+                      : proposal.status === "LIMIT_EXCEEDED"
+                        ? "Too many stops"
+                        : proposal.status
+                }
               />
               {freshness && (
                 <StatusBadge
                   tone={freshness.status === "FRESH" ? "success" : "warn"}
-                  label={`Freshness: ${freshness.status}`}
+                  label={
+                    freshness.status === "FRESH"
+                      ? "Up to date"
+                      : freshness.status === "STALE_SNAPSHOT"
+                        ? "Outdated plan"
+                        : "Invalid plan"
+                  }
                 />
               )}
             </div>
           </div>
 
-          {/* Explicit Status Explanations (Strict RVVK UI Rules) */}
+          {/* Explicit Status Explanations */}
           {proposal.status === "INSUFFICIENT_CAPACITY" && (
             <div className="wr-banner wr-banner-error" role="alert">
               <div>
-                <strong>NOT READY — Insufficient Capacity (Exact shortage: {proposal.shortage} units)</strong>
+                <strong>Cannot approve — Not enough shelter capacity (short by {proposal.shortage} units)</strong>
                 <p style={{ margin: "4px 0 0" }}>
-                  Only {proposal.load - proposal.shortage} of {proposal.load} outstanding units can
-                  be placed. Approval is disabled; never silently drop units.
+                  Only {proposal.load - proposal.shortage} of {proposal.load} remaining units can
+                  be placed. Approval is turned off so no items are ever dropped silently.
                 </p>
               </div>
             </div>
@@ -441,11 +459,10 @@ export function RedistributionPage() {
           {proposal.status === "LIMIT_EXCEEDED" && (
             <div className="wr-banner wr-banner-error" role="alert">
               <div>
-                <strong>NOT READY — Backend 30-Destination Limit Exceeded (Not a Capacity Shortage)</strong>
+                <strong>Cannot approve — Too many delivery stops (limit is 30)</strong>
                 <p style={{ margin: "4px 0 0" }}>
-                  Capacity exists on the board (shortage = {proposal.shortage}), but the proposed
-                  route exceeds DynamoDB&apos;s 30-destination transaction limit. Manual coordinator
-                  resolution is required; Approval is disabled.
+                  Shelters have enough room (shortage = {proposal.shortage}), but this plan touches
+                  more than 30 stops in one update. Please resolve it manually; approval is turned off.
                 </p>
               </div>
             </div>
@@ -466,7 +483,7 @@ export function RedistributionPage() {
           {freshness && freshness.status === "STALE_SNAPSHOT" && (
             <div className="wr-banner wr-banner-warn" role="alert">
               <div>
-                <strong>STALE SNAPSHOT — Recompute Required Before Approval</strong>
+                <strong>Outdated plan — generate a fresh preview before approving</strong>
                 <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
                   {freshness.reasons.map((r) => (
                     <li key={r}>{r}</li>
