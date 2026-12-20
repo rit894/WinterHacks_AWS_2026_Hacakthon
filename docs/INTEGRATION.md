@@ -7,7 +7,7 @@ The [nine-route API](../openapi.yaml) is a provisionally frozen reconstructed dr
 Use one Windows machine for the browser, frontend, API and database. Follow the [prerequisites](../README.md). In PowerShell from the repository root, leave this running.
 
 ```powershell
-.\scripts\run_local.ps1
+.\scripts\run_local.ps1 -WithFrontend
 ```
 
 Wait for the seed and API announcements. Check the board in a second shell.
@@ -73,6 +73,8 @@ Creation requires a positive target. Updates allow zero down to the delivered fl
 
 ## RVVK · preview and approve
 
+The integrated launcher starts the read-only planner on http://127.0.0.1:3001. The frontend sends the current coordinator snapshot and assignment ID to the local preview process. It invokes RVVK's CLI and returns its JSON. Manual import remains available. This preview is separate from the nine backend operations.
+
 Compute whole units of the same item from a fresh coordinator snapshot. For each request, available capacity is `max(0, target - delivered - (allocated - this assignment's outstanding units))`. Exclude its own outstanding units only once. Submit unique positive stops covering exactly the remaining load. Both the union of old and proposed outstanding destinations and the union of historical delivered and proposed destinations must fit 30 each. Show shortages to the coordinator. Never silently drop units.
 
 **Reallocate** · RVVK supplies a preview. Only after explicit coordinator approval should MNSS send `POST /assignments/run-1/reallocate` for the in-transit assignment.
@@ -119,7 +121,7 @@ Generate one unique `Idempotency-Key` per intended POST or PATCH. Save the user,
 | 404 | Check path and IDs, refresh and remove stale selections. |
 | 409 | Refresh and review contention, stale versions, review state, capacity or key reuse. Retry unchanged intent with the same key. Obtain approval and a fresh key for a revised payload. Escalate bounded-limit errors for manual review. |
 
-## Joint checks pending R7
+## Joint regression checklist
 
 - [ ] MNSS and Rith verify preflight, five identities, missing identity, wrong shelter and role switching without cached data leakage.
 - [ ] Two independent volunteers race on B1. Observe 200/409, one assignment and consistent totals. Check pre-pickup cancellation and reclaim separately.

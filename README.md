@@ -2,7 +2,7 @@
 
 Two volunteers see the same 50 blankets on a campus donation board. Who collects them? If the destination needs only 20 by the time the van leaves, where do the other 30 go? WarmRoute gives volunteers, shelter managers and coordinators a shared record from donation to signed-off delivery.
 
-**Runs locally with AWS tooling. No AWS deployment.** The nine backend routes work on this branch. The frontend and planner still need joint integration. Start with the [recording guide](docs/DEMO.md) or [team handoff](docs/INTEGRATION.md).
+**Runs locally with AWS tooling. No AWS deployment.** The React dashboard, RVVK planner and all nine backend routes run together on one Windows machine. Start with the [recording guide](docs/DEMO.md) or [team handoff](docs/INTEGRATION.md).
 
 ## Two transaction challenges
 
@@ -13,14 +13,16 @@ For each item, **registered = available + reserved + in transit + delivered**. C
 
 ## Architecture and ownership
 
-```text
-Same Windows machine
-  scripts.demo_run or pending browser integration (http://localhost:5173)
-    -> local/ HTTP adapter (http://127.0.0.1:3000)
-    -> simulated gateway event and access claims
-    -> backend/app/handler.py -> authorization and role-scoped projections
-    -> domain operations -> boto3 -> DynamoDB Local (127.0.0.1:8000)
-       single table, versions, commitment links, audit events, receipts and retry records
+```mermaid
+flowchart TD
+    UI["React + TypeScript dashboard - localhost:5173"]
+    UI -->|Board and eight writes| API["Local HTTP adapter ? 127.0.0.1:3000"]
+    API -->|Simulated identity| H["Python handler ? authorization and version checks"]
+    H -->|boto3 transactions| D["DynamoDB Local ? in-memory single table"]
+    UI -->|Coordinator snapshot| P["Preview only ? 127.0.0.1:3001"]
+    P --> C["RVVK planner CLI"]
+    C -->|Suggested stops only| UI
+    S["SAM CLI ? build and lint"] -. packages .-> H
 ```
 
 [template.yaml](template.yaml) defines an HTTP API, Cognito groups and JWT authorizer, Python 3.12 Lambda, IAM policies, logs and an on-demand DynamoDB table. AWS SAM builds and lints this design locally. The running server calls the Python handler directly. Live Cognito, API Gateway, IAM enforcement, TTL cleanup and cloud isolation remain **unverified**.
@@ -29,7 +31,7 @@ Same Windows machine
 |---|---|
 | Rith (V. Nagarithwik) | Backend, transactions, authorization, SAM, local launcher and integration |
 | MNSS | Frontend, role dashboards and browser flow |
-| RVVK | Recommendations, redistribution preview, distance, weather and maps |
+| RVVK | Request ranking, capacity checks and redistribution previews |
 
 ## Run on Windows
 
@@ -42,7 +44,27 @@ py -3.12 -m venv D:\tools_for_aws\venvs\warmroute
 & D:\tools_for_aws\venvs\warmroute\Scripts\python.exe -m pip install --require-hashes -r backend/requirements.txt
 ```
 
-**Terminal 1** starts the API and seeds the in-memory table. Leave it open.
+### Start the complete demo
+
+Install Node.js and npm (tested with Node 24.15 and npm 11.12). From the repository root, install frontend dependencies once from the lockfile.
+
+```powershell
+npm.cmd ci --prefix frontend --ignore-scripts --no-audit --no-fund
+```
+
+Start the full stack in PowerShell. Wait for Vite to announce readiness.
+
+```powershell
+.\scripts\run_local.ps1 -WithFrontend
+```
+
+Open [Mission Control](http://localhost:5173/app) in the same computer's browser. Choose **Demo Evidence** to run the two-volunteer race. See [the walkthrough](docs/DEMO.md) for the remaining steps. **Generate route preview** invokes the planner without changing the board. The coordinator must approve the proposal separately. Stop from another terminal with `.\scripts\stop_local.ps1`. Restart for a clean seed.
+
+Use a trusted machine with inbound connections blocked. The local API and planner bind to loopback. DynamoDB Local 3.3.1 may listen on all interfaces on port 8000. Keep that port private and decline inbound firewall exceptions. No real credentials or personal records belong in this demo.
+
+### Terminal-only alternative
+
+Stop any existing launcher before switching modes. **Terminal 1** starts the API and seeds the in-memory table. Leave it open.
 
 ```powershell
 .\scripts\run_local.ps1
@@ -89,15 +111,19 @@ $env:SAM_PYTHON = "$samRoot\runtime\python.exe"
 $env:DYNAMODB_LOCAL_DIR = "$tools\dynamodb-local-2026-07-31"
 $env:SAM_CLI_TELEMETRY = '0'
 $env:AWS_EC2_METADATA_DISABLED = 'true'
+$env:PLANNER_ISOLATED = '1'
 & $py -B -m pytest -p no:cacheprovider -q --tb=short --basetemp=D:/tools_for_aws/pytest-tmp backend/tests -s
 ```
 
-Step 3 at `b18d218` recorded **223 passed in 280.30s**, including 20/20 HTTP claim races with one 200, one 409 and reconciled inventory each. The scripted run finished with 50 delivered and two distinct receipts. SAM build, lint and package isolation passed. Local threaded tests cannot establish production concurrency behavior or native transaction conflicts.
+Use `npm.cmd --prefix frontend run typecheck`, `npm.cmd --prefix frontend run lint`, `npm.cmd --prefix frontend test` and `npm.cmd --prefix frontend run build` for frontend checks. For a standalone preview build set `VITE_API_BASE_URL=http://127.0.0.1:3000`, `VITE_APP_MODE=local` and `VITE_PLANNER_BASE_URL=http://127.0.0.1:3001` before building. The full launcher sets these for Vite automatically.
+
+See [release verification](docs/RELEASE.md) for integrated results. Step 3 at `b18d218` recorded **223 passed in 280.30s**, including 20/20 HTTP claim races with one 200, one 409 and reconciled inventory each. The scripted run finished with 50 delivered and two distinct receipts. SAM build, lint and package isolation passed. Local threaded tests cannot establish production concurrency behavior or native transaction conflicts.
 
 ## Repository guide
 
+- `frontend/` contains the React dashboard and browser tests. `backend/algorithms/` provides the advisory planner.
 - `backend/app/` contains the handler and domain code. `backend/tests/` holds the local transaction, HTTP, randomized and mutation checks.
 - `local/` contains the adapter, client and Windows runtime. `scripts/` handles setup, seed, start, stop and replayable demonstrations. `examples/` contains fictional fixtures.
 - [Progress](PROGRESS.md) tracks evidence and decisions. See [Rith's files](Rithvik.md), [R5](docs/R5_REVIEW.md), [R6](docs/R6_REVIEW.md), [local scope](docs/R3_PLAN.md), [deviations](docs/DEVIATIONS.md) and [submission draft](docs/WRITEUP.md).
 
-The demo resets on shutdown and targets small workloads (80 board records, 30 affected assignments or destinations). Browser integration, planner inputs and event eligibility for local-only AWS tooling still need confirmation.
+The demo resets on shutdown and targets small workloads (80 board records, 30 affected assignments or destinations). Distance, weather and map routing remain optional future work. The planner checks removed destinations before approval. A change between preview validation and the server read can escape that comparison because the current write contract omits removed versions.

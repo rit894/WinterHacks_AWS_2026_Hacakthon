@@ -1,3 +1,5 @@
+> Historical workstream notes. See the [integrated release](RELEASE.md) and [launcher instructions](../README.md) for current status. Automatic preview is now available with `-WithFrontend`.
+
 # Frontend Test Matrix — M2 through M9
 
 | Check | Status | Command / Evidence |

@@ -1,3 +1,5 @@
+> Historical workstream notes. See the [integrated release](RELEASE.md) and [launcher instructions](../README.md) for current status. Automatic preview is now available with `-WithFrontend`.
+
 # WarmRoute planner handoff
 
 The planner is implemented. Team approval and joint browser verification are separate gates. The original 174 standalone tests and 15 mutations passed. A separate run of the 22 combined tests against DynamoDB Local with backend 073e955 passed in 23.16 seconds. The conflict test injects the error. Native AWS conflict behavior remains unverified.

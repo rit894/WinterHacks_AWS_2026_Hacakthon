@@ -1,6 +1,6 @@
 # WarmRoute Design System — Draft 0.1
 
-**Status:** M1 proposal for approval · 2026-12-19  
+**Status:** M1 proposal for approval · 2026-12-19
 **Owner:** MNSS · **Branch target:** `mnss`
 
 This system is shared across the cinematic landing page and Mission Control. The landing page can use atmospheric depth and warm/cold transitions; operational controls must use solid surfaces, readable typography and clear statuses.
@@ -47,7 +47,7 @@ Do not use cyan or amber as small body text on a light surface until contrast is
 | Application / body | Inter | Neutral, highly readable; normal weight for forms and tables. |
 | Metrics / IDs / timestamps | IBM Plex Mono | Tabular figures; use for IDs, quantities, versions and timestamps. |
 
-Fallback stack: `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`.  
+Fallback stack: `system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`.
 Do not rely on font loading before navigation or controls become usable.
 
 ## 4. Spacing, sizing and shape

@@ -4,6 +4,19 @@ RECONSTRUCTED DRAFT - not the original team kit - needs MNSS and RVVK review
 
 **Target duration 2:30.** Capture a real local run using fictional data. Keep the final cut under three minutes. The terminal walkthrough works independently of the frontend. Never show private paths, account screens or real identities.
 
+## Browser walkthrough
+
+Start `.\scripts\run_local.ps1 -WithFrontend` after [setup](../README.md). Do not run the terminal demo against this seed. Use the exact origin `http://localhost:5173/app`. Keep the same tab so receipt confirmations stay available.
+
+1. Show the real SAM build and validation output from the commands below. Explain how the Python handler uses DynamoDB Local.
+2. In Demo Evidence click **Fire 2 Simultaneous Claims**. Note which volunteer gets 200. The other gets 409.
+3. Select the winning volunteer and open Assignments. Confirm pickup. Switch to manager A, open Shelters & Receipts and reduce A's target to 20.
+4. Switch to coordinator. Open Redistribution and inspect the review state. Click **Generate route preview**. Show the proposed split. Only **Approve & Commit Reallocation** writes it.
+5. Switch to manager A and confirm 20 under Shelters & Receipts. Switch to manager B, refresh if necessary and confirm 30.
+6. Switch to coordinator. Open Demo Evidence and replay the B receipt. Show the returned receipt and live Overview totals. The fixed example table is a reference, not proof of the current state.
+
+Use the stop script below before starting the separate terminal fallback.
+
 ## Prepare the recording
 
 Follow the [Windows prerequisites](../README.md). Run from the repository root. In PowerShell terminal 1, use the prepared SAM installation below or substitute its actual location. Capture the build result and lint verdict. Trim idle time. These checks package and validate the template locally.

@@ -1,10 +1,10 @@
 # WarmRoute — MNSS Design Research (M1)
 
-**Project:** Winter Hacks 2026 · WarmRoute / Blanket Run  
-**Owner:** MNSS / Manasa  
-**Working branch:** `mnss`  
-**Phase:** M1 — Design research  
-**Status:** Proposal prepared for review; implementation not started  
+**Project:** Winter Hacks 2026 · WarmRoute / Blanket Run
+**Owner:** MNSS / Manasa
+**Working branch:** `mnss`
+**Phase:** M1 — Design research
+**Status:** Proposal prepared for review; implementation not started
 **Date:** 2026-12-19
 
 > Every blanket. Every mile. Every life matters.

@@ -1,3 +1,5 @@
+> Historical workstream notes. See the [integrated release](RELEASE.md) and [launcher instructions](../README.md) for current status. Automatic preview is now available with `-WithFrontend`.
+
 # R3 Local · demonstration scope
 
 **SUPERSEDED — the previous cloud deployment plan is retired.** Its historical version is available in Git at `b18d218`. Account activation, credits, cloud budgets, deployment, hosted login and teardown are outside the final hackathon demonstration.

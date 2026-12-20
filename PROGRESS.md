@@ -1,5 +1,11 @@
 # WarmRoute Progress
 
+## R7 integrated release ? 20 December 2026
+
+Combined Rith 073e955, RVVK 6129b72 and MNSS 304fe76 in an isolated worktree based on main eb605f0. Preserved the relocated design references and the three ignore lists. The approved local preview operates outside the Lambda package. No cloud resources were provisioned.
+
+The first combined run passed 422 tests. The expanded suite passed 424 tests in 186.37 seconds after adding the preview gate. SAM build, lint and package isolation passed. See [release evidence and remaining submission tasks](docs/RELEASE.md). Earlier checkpoints below are historical.
+
 ## R3 Local · Step 4 handoff
 
 The nine backend routes, Windows launcher, fictional user adapter, scripted HTTP demo and documentation are complete locally. The [local plan](docs/R3_PLAN.md) supersedes deployment. No cloud account, credentials, Docker or hosting are required for this demonstration. The [contract](openapi.yaml) remains provisionally frozen until MNSS and RVVK explicitly confirm it.
@@ -85,7 +91,7 @@ The nine backend routes, Windows launcher, fictional user adapter, scripted HTTP
 
 Branch `rith` started Step 4 at `b18d218d2aaec390d96c03f2a108ac2a16151763`. The local tracking ref `origin/rith` was `546be39022cc630e6e8a81d2d2df79db40a4e409`. No remote refresh or push in this step. Local commits `91c82e7` and `4f2682a` cover the walkthrough, integration guide, scope and write-up. Use `git log -3 --oneline` at handoff for the progress commit too.
 
-## Next phase · R7 local verification and handoff
+## Historical plan for the next phase · R7 local verification and handoff
 
 1. Stop here until Rith says “continue” and confirms the model. Start with `git status -sb` and `git log -3 --oneline` on `rith`. Keep branches separate.
 2. Get MNSS and RVVK review of the open items above and their local run instructions. Compare actual payloads against [the handoff](docs/INTEGRATION.md). Record gaps before any contract edits or integration changes.

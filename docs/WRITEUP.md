@@ -1,27 +1,15 @@
-# WarmRoute · Winter Hacks submission draft
+# WarmRoute | Winter Hacks 2026
 
-## When a shelter’s needs change mid-trip
+Two volunteers see the same 50 donated blankets. Both try to claim them. By the time the winning volunteer collects the bundle, the shelter needs only 20. How do we redirect 30 blankets without promising the same stock twice?
 
-A campus has 50 donated blankets. Two volunteers see them at once. After pickup, the destination shelter calls back. It needs only 20. A group chat can spread that news quickly, but who is carrying the blankets, and who will confirm where the other 30 went?
+WarmRoute follows donations from campus collection to shelter receipt. A conditional DynamoDB transaction gives one volunteer the reservation. A reduction in demand flags the route for review while the entire load stays accounted for. Our planner ranks eligible requests and proposes a split that respects remaining capacity and previous deliveries. The coordinator sees the quantities, checks the latest board and approves the change. Each shelter manager confirms only their own stop.
 
-WarmRoute gives coordinators, volunteers and shelter managers one record of the trip. A volunteer reserves a whole bundle. A manager can change demand. A coordinator approves a revised route, and managers confirm what actually arrived. The goal is to spare volunteers duplicate journeys and help shelters find supplies still on the road. Field impact remains to be measured.
+In our two-session run, one claim returned HTTP 200 and the other returned 409. Shelter A received 20 and B received 30. Replaying the final receipt returned the original result. All 50 blankets were delivered exactly once. This could help volunteer teams prevent duplicate trips and direct scarce winter supplies where they are still needed. Field impact remains unmeasured.
 
-## What we built
+**AWS use.** AWS SAM CLI builds our Python 3.12 Lambda package and validates the infrastructure template. The local HTTP adapter invokes the handler with simulated identities. The AWS SDK for Python runs conditional transactions against DynamoDB Local. The project runs locally. Cloud deployment, real Cognito login and AWS isolation remain unverified. The next steps are field testing and extending version checks for destinations removed from a plan.
 
-Our contribution is the connection between a changing request and a physical load. Conditional writes let one volunteer claim a bundle. If allocations exceed revised demand, the assignment stays visible under review. Stock remains reserved or in transit. A coordinator can split an in-transit load only when the new plan accounts for every outstanding unit and fits each shelter’s capacity. Previous deliveries stay on the record.
+**Team.** Rith (V. Nagarithwik) built the backend and integrated the system. Manasa built the React dashboard. RVVK built the allocation and redistribution planner.
 
-Each receipt moves units from in transit to delivered. Retrying the same receipt returns the stored result. At every step, available, reserved, in-transit and delivered units add up to the registered quantity for each item.
+**AI assistance.** OpenAI Codex and Antigravity with Gemini assisted with code, testing, review and documentation. ChatGPT assisted with planning and review.
 
-## Evidence and limits
-
-We used AWS SAM to build the Python Lambda package and lint the infrastructure template. A local HTTP server calls the handler with simulated identities. The handler uses boto3 for real transactions against DynamoDB Local. **No AWS cloud deployment took place.**
-
-At the Step 3 checkpoint, 223 automated tests passed. In 20 HTTP races, each pair produced one successful claim and one conflict. The scripted example delivered 20 blankets to A and 30 to B. Replaying the last confirmation left two distinct receipts and 50 delivered.
-
-The prototype uses fictional data and an in-memory database. Real Cognito, API Gateway, IAM and cloud concurrency remain unverified. Next we need joint browser and planner testing, then field feedback on review and handoff decisions.
-
-## Credits to confirm before submission
-
-- Rith (V. Nagarithwik) owns the backend and local demonstration. MNSS owns frontend integration and RVVK owns recommendations and maps. Confirm which team components appear in the final build.
-- The backend work log records AI assistance from OpenAI Codex and Antigravity with Gemini for implementation, testing, review and documentation. Confirm the final tool list and uses with all three contributors.
-- Third-party tools include Python and its standard library, AWS SAM CLI, DynamoDB Local, AWS SDK for Python (boto3 and botocore), Java and pytest. See [pinned Python dependencies](../backend/requirements.txt). Add any frontend libraries, map or weather providers, datasets and media actually used, with required attribution and licenses.
+**Third-party credits.** Python, Java, AWS SAM CLI, boto3, DynamoDB Local, React, Vite, TypeScript, TanStack Query, Tailwind CSS, Three.js, GSAP, Recharts, Lucide, Fontsource, pytest, Vitest, Playwright and axe. See [asset attribution](ASSET_LICENSES.md), [Python dependencies](../backend/requirements.txt) and [frontend lockfile](../frontend/package-lock.json).

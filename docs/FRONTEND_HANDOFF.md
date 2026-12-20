@@ -1,3 +1,5 @@
+> Historical workstream notes. See the [integrated release](RELEASE.md) and [launcher instructions](../README.md) for current status. Automatic preview is now available with `-WithFrontend`.
+
 # WarmRoute Frontend Handoff (M9)
 
 **Owner:** MNSS (Manasa) · **Branch:** `mnss` · **Merge owner:** Rith (`rith`)
