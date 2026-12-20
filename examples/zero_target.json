@@ -1,0 +1,67 @@
+{
+  "_notice": "RECONSTRUCTED DRAFT - not the original team kit - needs MNSS and RVVK review",
+  "cases": [
+    {
+      "description": "Zero is allowed before any delivery",
+      "status": 200,
+      "requestBefore": {
+        "id": "B-blanket",
+        "shelterId": "B",
+        "item": "blanket",
+        "target": 30,
+        "allocated": 0,
+        "delivered": 0,
+        "urgency": "normal",
+        "version": 1
+      },
+      "method": "PATCH",
+      "path": "/requests/B-blanket",
+      "body": {
+        "target": 0,
+        "expectedVersion": 1
+      },
+      "requestAfter": {
+        "id": "B-blanket",
+        "shelterId": "B",
+        "item": "blanket",
+        "target": 0,
+        "allocated": 0,
+        "delivered": 0,
+        "urgency": "normal",
+        "version": 2
+      }
+    },
+    {
+      "description": "Zero is rejected after delivery",
+      "status": 400,
+      "requestBefore": {
+        "id": "B-blanket",
+        "shelterId": "B",
+        "item": "blanket",
+        "target": 30,
+        "allocated": 0,
+        "delivered": 5,
+        "urgency": "normal",
+        "version": 2
+      },
+      "method": "PATCH",
+      "path": "/requests/B-blanket",
+      "body": {
+        "target": 0,
+        "expectedVersion": 2
+      }
+    },
+    {
+      "description": "New request requires positive target",
+      "status": 400,
+      "method": "POST",
+      "path": "/requests",
+      "body": {
+        "shelterId": "B",
+        "item": "blanket",
+        "target": 0,
+        "urgency": "normal"
+      }
+    }
+  ]
+}

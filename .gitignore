@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+.aws/
+*.cognito-users.json
+.aws-sam/
+.venv/
+venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+build/
+dist/
+*.db
+*.db-*
+*.sqlite*

@@ -1,0 +1,268 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: WarmRoute protected HTTP API and backend scaffold.
+
+Resources:
+  WarmRouteApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: '$default'
+      CorsConfiguration:
+        AllowOrigins:
+          - http://localhost:5173
+          # R3: Add the exact approved Amplify HTTPS origin here.
+        AllowHeaders:
+          - Authorization
+          - Content-Type
+          - Idempotency-Key
+        AllowMethods:
+          - GET
+          - POST
+          - PATCH
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: '$request.header.Authorization'
+            JwtConfiguration:
+              issuer: !GetAtt WarmRouteUserPool.ProviderURL
+              # Verify access-token client_id matching on the live gateway in R3.
+              audience:
+                - !Ref WarmRouteAppClient
+
+  WarmRouteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/app/
+      Handler: handler.handler
+      Runtime: python3.12
+      MemorySize: 128
+      Timeout: 5
+      Role: !GetAtt WarmRouteFunctionRole.Arn
+      LoggingConfig:
+        LogGroup: !Ref WarmRouteFunctionLogs
+      Environment:
+        Variables:
+          WARMROUTE_TABLE_NAME: !Ref WarmRouteTable
+      Events:
+        GetBoard:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRouteApi
+            Method: GET
+            Path: /board
+            PayloadFormatVersion: '2.0'
+        CreateBundle:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRouteApi
+            Method: POST
+            Path: /bundles
+            PayloadFormatVersion: '2.0'
+        CreateRequest:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRouteApi
+            Method: POST
+            Path: /requests
+            PayloadFormatVersion: '2.0'
+        ChangeNeed:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRouteApi
+            Method: PATCH
+            Path: /requests/{id}
+            PayloadFormatVersion: '2.0'
+        ClaimBundle:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRouteApi
+            Method: POST
+            Path: /bundles/{id}/claim
+            PayloadFormatVersion: '2.0'
+        PickupAssignment:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRouteApi
+            Method: POST
+            Path: /assignments/{id}/pickup
+            PayloadFormatVersion: '2.0'
+        CancelAssignment:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRouteApi
+            Method: POST
+            Path: /assignments/{id}/cancel
+            PayloadFormatVersion: '2.0'
+        ReallocateAssignment:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRouteApi
+            Method: POST
+            Path: /assignments/{id}/reallocate
+            PayloadFormatVersion: '2.0'
+        ReceiveAssignment:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref WarmRouteApi
+            Method: POST
+            Path: /assignments/{id}/receive
+            PayloadFormatVersion: '2.0'
+
+  WarmRouteFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AWS::StackName}-warmroute'
+      RetentionInDays: 7
+
+  WarmRouteFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: WarmRouteInventory
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:GetItem
+                Resource: !GetAtt WarmRouteTable.Arn
+                Condition:
+                  ForAllValues:StringLike:
+                    dynamodb:LeadingKeys:
+                      - 'USER#*'
+                      - 'REQUEST#*'
+                      - 'ASSIGNMENT#*'
+                      - 'BUNDLE#*'
+                      - 'BOARD#DEMO'
+                      - 'PLACE#*'
+                      - 'IDEMP#*'
+                  'Null':
+                    dynamodb:LeadingKeys: 'false'
+              - Effect: Allow
+                Action: dynamodb:Query
+                Resource: !GetAtt WarmRouteTable.Arn
+                Condition:
+                  ForAllValues:StringLike:
+                    dynamodb:LeadingKeys:
+                      - 'REQUEST#*'
+                  'Null':
+                    dynamodb:LeadingKeys: 'false'
+              - Effect: Allow
+                Action: dynamodb:ConditionCheckItem
+                Resource: !GetAtt WarmRouteTable.Arn
+                Condition:
+                  ForAllValues:StringLike:
+                    dynamodb:LeadingKeys:
+                      - 'USER#*'
+                      - 'PLACE#*'
+                      - 'BUNDLE#*'
+                      - 'REQUEST#*'
+                      - 'ASSIGNMENT#*'
+                  'Null':
+                    dynamodb:LeadingKeys: 'false'
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt WarmRouteTable.Arn
+                Condition:
+                  ForAllValues:StringLike:
+                    dynamodb:LeadingKeys:
+                      - 'BOARD#DEMO'
+                      - 'BUNDLE#*'
+                      - 'REQUEST#*'
+                      - 'ASSIGNMENT#*'
+                      - 'IDEMP#*'
+                      - 'EVENT#*'
+                  'Null':
+                    dynamodb:LeadingKeys: 'false'
+              - Effect: Allow
+                Action: dynamodb:DeleteItem
+                Resource: !GetAtt WarmRouteTable.Arn
+                Condition:
+                  ForAllValues:StringLike:
+                    dynamodb:LeadingKeys:
+                      - 'REQUEST#*'
+                  'Null':
+                    dynamodb:LeadingKeys: 'false'
+        - PolicyName: WriteWarmRouteFunctionLogs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogStream
+                  - logs:PutLogEvents
+                Resource: !GetAtt WarmRouteFunctionLogs.Arn
+
+  WarmRouteTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      TimeToLiveSpecification:
+        AttributeName: expiresAt
+        Enabled: true
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+
+  WarmRouteUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+
+  WarmRouteAppClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref WarmRouteUserPool
+      GenerateSecret: false
+      AccessTokenValidity: 1
+      TokenValidityUnits:
+        AccessToken: hours
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows:
+        - ALLOW_USER_SRP_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+
+  CoordinatorGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: coordinator
+      UserPoolId: !Ref WarmRouteUserPool
+
+  VolunteerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: volunteer
+      UserPoolId: !Ref WarmRouteUserPool
+
+  ShelterManagerGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: shelter_manager
+      UserPoolId: !Ref WarmRouteUserPool
+
+Outputs:
+  ApiUrl:
+    Value: !GetAtt WarmRouteApi.ApiEndpoint
+  Region:
+    Value: !Ref AWS::Region
+  UserPoolId:
+    Value: !Ref WarmRouteUserPool
+  UserPoolClientId:
+    Value: !Ref WarmRouteAppClient
+  TableName:
+    Value: !Ref WarmRouteTable

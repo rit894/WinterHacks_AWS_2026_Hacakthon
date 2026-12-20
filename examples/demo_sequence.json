@@ -1,0 +1,191 @@
+{
+  "_notice": "RECONSTRUCTED DRAFT - not the original team kit - needs MNSS and RVVK review",
+  "fixture": "Fictional demo scenario",
+  "initialBoard": "examples/board.json",
+  "precondition": "Replay begins after the fixture's bundle and two requests have been registered.",
+  "steps": [
+    {
+      "parallel": [
+        {
+          "actor": "volunteer-1",
+          "method": "POST",
+          "path": "/bundles/B1/claim",
+          "headers": {
+            "Idempotency-Key": "claim-1"
+          },
+          "body": {
+            "requestId": "A-blanket",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 1
+          },
+          "expect": {
+            "status": [
+              200,
+              409
+            ],
+            "inventory": {
+              "available": 0,
+              "reserved": 50,
+              "inTransit": 0,
+              "delivered": 0
+            }
+          }
+        },
+        {
+          "actor": "volunteer-2",
+          "method": "POST",
+          "path": "/bundles/B1/claim",
+          "headers": {
+            "Idempotency-Key": "claim-2"
+          },
+          "body": {
+            "requestId": "A-blanket",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 1
+          },
+          "expect": {
+            "status": [
+              200,
+              409
+            ],
+            "inventory": {
+              "available": 0,
+              "reserved": 50,
+              "inTransit": 0,
+              "delivered": 0
+            }
+          }
+        }
+      ],
+      "expectStatusesUnordered": [
+        200,
+        409
+      ],
+      "capture": {
+        "winner": "actor of 200 response",
+        "assignmentId": "id of 200 response"
+      }
+    },
+    {
+      "actor": "${winner}",
+      "method": "POST",
+      "path": "/assignments/${assignmentId}/pickup",
+      "headers": {
+        "Idempotency-Key": "pickup"
+      },
+      "body": {
+        "expectedVersion": 1
+      },
+      "expect": {
+        "status": 200,
+        "inventory": {
+          "available": 0,
+          "reserved": 0,
+          "inTransit": 50,
+          "delivered": 0
+        }
+      }
+    },
+    {
+      "actor": "manager-A",
+      "method": "PATCH",
+      "path": "/requests/A-blanket",
+      "headers": {
+        "Idempotency-Key": "reduce"
+      },
+      "body": {
+        "target": 20,
+        "expectedVersion": 2
+      },
+      "expect": {
+        "status": 200,
+        "inventory": {
+          "available": 0,
+          "reserved": 0,
+          "inTransit": 50,
+          "delivered": 0
+        }
+      },
+      "expectAssignment": {
+        "needsReview": true,
+        "version": 3
+      }
+    },
+    {
+      "actor": "coordinator",
+      "method": "POST",
+      "path": "/assignments/${assignmentId}/reallocate",
+      "headers": {
+        "Idempotency-Key": "split"
+      },
+      "body": {
+        "expectedVersion": 3,
+        "stops": [
+          {
+            "requestId": "A-blanket",
+            "quantity": 20,
+            "expectedRequestVersion": 3
+          },
+          {
+            "requestId": "B-blanket",
+            "quantity": 30,
+            "expectedRequestVersion": 1
+          }
+        ]
+      },
+      "expect": {
+        "status": 200,
+        "inventory": {
+          "available": 0,
+          "reserved": 0,
+          "inTransit": 50,
+          "delivered": 0
+        }
+      }
+    },
+    {
+      "actor": "manager-A",
+      "method": "POST",
+      "path": "/assignments/${assignmentId}/receive",
+      "headers": {
+        "Idempotency-Key": "receive-A"
+      },
+      "body": {
+        "expectedVersion": 4,
+        "requestId": "A-blanket",
+        "quantity": 20
+      },
+      "expect": {
+        "status": 200,
+        "inventory": {
+          "available": 0,
+          "reserved": 0,
+          "inTransit": 30,
+          "delivered": 20
+        }
+      }
+    },
+    {
+      "actor": "manager-B",
+      "method": "POST",
+      "path": "/assignments/${assignmentId}/receive",
+      "headers": {
+        "Idempotency-Key": "receive-B"
+      },
+      "body": {
+        "expectedVersion": 5,
+        "requestId": "B-blanket",
+        "quantity": 30
+      },
+      "expect": {
+        "status": 200,
+        "inventory": {
+          "available": 0,
+          "reserved": 0,
+          "inTransit": 0,
+          "delivered": 50
+        }
+      }
+    }
+  ]
+}

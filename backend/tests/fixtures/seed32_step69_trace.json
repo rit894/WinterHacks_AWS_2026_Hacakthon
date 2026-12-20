@@ -1,0 +1,1458 @@
+{
+  "description": "Seed 32 step 69 regression trace: two concurrent change_need calls on different requests sharing two in-transit assignments. Fictional IDs only.",
+  "seed": 32,
+  "initialRequests": [
+    {
+      "id": "32-blanket-A",
+      "item": "blanket",
+      "shelterId": "A",
+      "target": 29,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "32-blanket-B",
+      "item": "blanket",
+      "shelterId": "B",
+      "target": 38,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "32-jacket-A",
+      "item": "jacket",
+      "shelterId": "A",
+      "target": 56,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    },
+    {
+      "id": "32-jacket-B",
+      "item": "jacket",
+      "shelterId": "B",
+      "target": 26,
+      "allocated": 0,
+      "delivered": 0,
+      "urgency": "normal",
+      "version": 1
+    }
+  ],
+  "initialBundles": [
+    {
+      "id": "32-blanket-0",
+      "item": "blanket",
+      "pointId": "P",
+      "quantity": 5,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    },
+    {
+      "id": "32-blanket-1",
+      "item": "blanket",
+      "pointId": "P",
+      "quantity": 7,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    },
+    {
+      "id": "32-blanket-2",
+      "item": "blanket",
+      "pointId": "P",
+      "quantity": 14,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    },
+    {
+      "id": "32-blanket-3",
+      "item": "blanket",
+      "pointId": "P",
+      "quantity": 17,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    },
+    {
+      "id": "32-blanket-4",
+      "item": "blanket",
+      "pointId": "P",
+      "quantity": 6,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    },
+    {
+      "id": "32-jacket-0",
+      "item": "jacket",
+      "pointId": "P",
+      "quantity": 14,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    },
+    {
+      "id": "32-jacket-1",
+      "item": "jacket",
+      "pointId": "P",
+      "quantity": 3,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    },
+    {
+      "id": "32-jacket-2",
+      "item": "jacket",
+      "pointId": "P",
+      "quantity": 4,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    },
+    {
+      "id": "32-jacket-3",
+      "item": "jacket",
+      "pointId": "P",
+      "quantity": 8,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    },
+    {
+      "id": "32-jacket-4",
+      "item": "jacket",
+      "pointId": "P",
+      "quantity": 11,
+      "status": "available",
+      "version": 1,
+      "deliveredQuantity": 0
+    }
+  ],
+  "steps": [
+    {
+      "step": 0,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/bundles/32-blanket-0/claim",
+          {
+            "requestId": "32-blanket-B",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 1
+          },
+          "0"
+        ]
+      ],
+      "bindAssignment": "{a0}"
+    },
+    {
+      "step": 1,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/assignments/{a0}/pickup",
+          {
+            "expectedVersion": 1
+          },
+          "1"
+        ]
+      ]
+    },
+    {
+      "step": 2,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/assignments/{a0}/receive",
+          {
+            "expectedVersion": 2,
+            "requestId": "32-blanket-B",
+            "quantity": 5
+          },
+          "2"
+        ]
+      ]
+    },
+    {
+      "step": 3,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/bundles/32-blanket-4/claim",
+          {
+            "requestId": "32-blanket-B",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 3
+          },
+          "3"
+        ]
+      ],
+      "bindAssignment": "{a1}"
+    },
+    {
+      "step": 4,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/assignments/{a1}/pickup",
+          {
+            "expectedVersion": 1
+          },
+          "4"
+        ]
+      ]
+    },
+    {
+      "step": 5,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 2,
+            "stops": [
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 1
+              },
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 4
+              }
+            ]
+          },
+          "5"
+        ]
+      ]
+    },
+    {
+      "step": 6,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 3,
+            "stops": [
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 2
+              },
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 5
+              }
+            ]
+          },
+          "6"
+        ]
+      ]
+    },
+    {
+      "step": 7,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 0,
+            "expectedVersion": 2
+          },
+          "7"
+        ]
+      ]
+    },
+    {
+      "step": 8,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 5,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 5
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 3
+              }
+            ]
+          },
+          "8"
+        ]
+      ]
+    },
+    {
+      "step": 9,
+      "concurrent": true,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-jacket-A",
+          {
+            "target": 0,
+            "expectedVersion": 1
+          },
+          "9"
+        ],
+        [
+          "demo-manager-A",
+          "/requests/32-jacket-A",
+          {
+            "target": 0,
+            "expectedVersion": 1
+          },
+          "9-b"
+        ]
+      ]
+    },
+    {
+      "step": 10,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/assignments/{a1}/receive",
+          {
+            "expectedVersion": 5,
+            "requestId": "32-blanket-B",
+            "quantity": 2
+          },
+          "10"
+        ]
+      ]
+    },
+    {
+      "step": 11,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/bundles/32-blanket-0/claim",
+          {
+            "requestId": "32-blanket-B",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 1
+          },
+          "0"
+        ]
+      ]
+    },
+    {
+      "step": 12,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 5,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 3,
+                "expectedRequestVersion": 5
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 3,
+                "expectedRequestVersion": 3
+              }
+            ]
+          },
+          "12"
+        ]
+      ]
+    },
+    {
+      "step": 13,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 5,
+            "stops": [
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 4,
+                "expectedRequestVersion": 3
+              },
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 2,
+                "expectedRequestVersion": 5
+              }
+            ]
+          },
+          "13"
+        ]
+      ]
+    },
+    {
+      "step": 14,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/bundles/32-blanket-1/claim",
+          {
+            "requestId": "32-blanket-B",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 5
+          },
+          "14"
+        ]
+      ],
+      "bindAssignment": "{a2}"
+    },
+    {
+      "step": 15,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/bundles/32-blanket-1/claim",
+          {
+            "requestId": "32-blanket-B",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 5
+          },
+          "14"
+        ]
+      ]
+    },
+    {
+      "step": 16,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 5,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 2,
+                "expectedRequestVersion": 6
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 4,
+                "expectedRequestVersion": 3
+              }
+            ]
+          },
+          "16"
+        ]
+      ]
+    },
+    {
+      "step": 17,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 1,
+            "expectedVersion": 3
+          },
+          "17"
+        ]
+      ]
+    },
+    {
+      "step": 18,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 5,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 6
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 4
+              }
+            ]
+          },
+          "18"
+        ]
+      ]
+    },
+    {
+      "step": 19,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 6,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 6
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 4
+              }
+            ]
+          },
+          "19"
+        ]
+      ]
+    },
+    {
+      "step": 20,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 0,
+            "expectedVersion": 4
+          },
+          "20"
+        ]
+      ]
+    },
+    {
+      "step": 21,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/assignments/{a2}/pickup",
+          {
+            "expectedVersion": 1
+          },
+          "21"
+        ]
+      ]
+    },
+    {
+      "step": 22,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 0,
+            "expectedVersion": 5
+          },
+          "22"
+        ]
+      ]
+    },
+    {
+      "step": 23,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 0,
+            "expectedVersion": 2
+          },
+          "7"
+        ]
+      ]
+    },
+    {
+      "step": 24,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 9,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 3,
+                "expectedRequestVersion": 6
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 3,
+                "expectedRequestVersion": 6
+              }
+            ]
+          },
+          "24"
+        ]
+      ]
+    },
+    {
+      "step": 25,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 6,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 6
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 4
+              }
+            ]
+          },
+          "19"
+        ]
+      ]
+    },
+    {
+      "step": 26,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/requests/32-jacket-B",
+          {
+            "target": 75,
+            "expectedVersion": 1
+          },
+          "26"
+        ]
+      ]
+    },
+    {
+      "step": 27,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/bundles/32-jacket-0/claim",
+          {
+            "requestId": "32-jacket-B",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 2
+          },
+          "27"
+        ]
+      ],
+      "bindAssignment": "{a3}"
+    },
+    {
+      "step": 28,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a2}/reallocate",
+          {
+            "expectedVersion": 2,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 1,
+                "expectedRequestVersion": 6
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 6,
+                "expectedRequestVersion": 6
+              }
+            ]
+          },
+          "28"
+        ]
+      ]
+    },
+    {
+      "step": 29,
+      "concurrent": true,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/requests/32-jacket-B",
+          {
+            "target": 0,
+            "expectedVersion": 3
+          },
+          "29"
+        ],
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 1,
+            "expectedVersion": 6
+          },
+          "29-b"
+        ]
+      ]
+    },
+    {
+      "step": 30,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/bundles/32-jacket-3/claim",
+          {
+            "requestId": "32-jacket-A",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 2
+          },
+          "30"
+        ]
+      ]
+    },
+    {
+      "step": 31,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/assignments/{a2}/receive",
+          {
+            "expectedVersion": 2,
+            "requestId": "32-blanket-B",
+            "quantity": 7
+          },
+          "31"
+        ]
+      ]
+    },
+    {
+      "step": 32,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/assignments/{a3}/cancel",
+          {
+            "expectedVersion": 2
+          },
+          "32"
+        ]
+      ]
+    },
+    {
+      "step": 33,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-jacket-A",
+          {
+            "target": 0,
+            "expectedVersion": 2
+          },
+          "33"
+        ]
+      ]
+    },
+    {
+      "step": 34,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/bundles/32-blanket-3/claim",
+          {
+            "requestId": "32-blanket-B",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 7
+          },
+          "34"
+        ]
+      ],
+      "bindAssignment": "{a4}"
+    },
+    {
+      "step": 35,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 55,
+            "expectedVersion": 7
+          },
+          "35"
+        ]
+      ]
+    },
+    {
+      "step": 36,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 1,
+            "expectedVersion": 8
+          },
+          "36"
+        ]
+      ]
+    },
+    {
+      "step": 37,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/bundles/32-blanket-2/claim",
+          {
+            "requestId": "32-blanket-A",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 9
+          },
+          "37"
+        ]
+      ]
+    },
+    {
+      "step": 38,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a4}/cancel",
+          {
+            "expectedVersion": 1
+          },
+          "38"
+        ]
+      ]
+    },
+    {
+      "step": 39,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/bundles/32-jacket-4/claim",
+          {
+            "requestId": "32-jacket-A",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 3
+          },
+          "39"
+        ]
+      ]
+    },
+    {
+      "step": 40,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-jacket-A",
+          {
+            "target": 0,
+            "expectedVersion": 3
+          },
+          "40"
+        ]
+      ]
+    },
+    {
+      "step": 41,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/bundles/32-jacket-2/claim",
+          {
+            "requestId": "32-jacket-B",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 4
+          },
+          "41"
+        ]
+      ]
+    },
+    {
+      "step": 42,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/bundles/32-blanket-3/claim",
+          {
+            "requestId": "32-blanket-B",
+            "expectedBundleVersion": 3,
+            "expectedRequestVersion": 9
+          },
+          "42"
+        ]
+      ],
+      "bindAssignment": "{a5}"
+    },
+    {
+      "step": 43,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a3}/cancel",
+          {
+            "expectedVersion": 2
+          },
+          "43"
+        ]
+      ]
+    },
+    {
+      "step": 44,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/requests/32-jacket-B",
+          {
+            "target": 75,
+            "expectedVersion": 1
+          },
+          "26"
+        ]
+      ]
+    },
+    {
+      "step": 45,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 1,
+            "expectedVersion": 999
+          },
+          "36"
+        ]
+      ]
+    },
+    {
+      "step": 46,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-jacket-A",
+          {
+            "target": 0,
+            "expectedVersion": 1
+          },
+          "9-b"
+        ]
+      ]
+    },
+    {
+      "step": 47,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 10,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 6,
+                "expectedRequestVersion": 10
+              }
+            ]
+          },
+          "47"
+        ]
+      ]
+    },
+    {
+      "step": 48,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/assignments/{a1}/receive",
+          {
+            "expectedVersion": 9,
+            "requestId": "32-blanket-A",
+            "quantity": 1
+          },
+          "48"
+        ]
+      ]
+    },
+    {
+      "step": 49,
+      "concurrent": true,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/requests/32-jacket-B",
+          {
+            "target": 39,
+            "expectedVersion": 5
+          },
+          "49"
+        ],
+        [
+          "demo-manager-B",
+          "/requests/32-jacket-B",
+          {
+            "target": 39,
+            "expectedVersion": 5
+          },
+          "49-b"
+        ]
+      ]
+    },
+    {
+      "step": 50,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/assignments/{a5}/pickup",
+          {
+            "expectedVersion": 1
+          },
+          "50"
+        ]
+      ]
+    },
+    {
+      "step": 51,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 62,
+            "expectedVersion": 9
+          },
+          "51"
+        ]
+      ]
+    },
+    {
+      "step": 52,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/assignments/{a1}/pickup",
+          {
+            "expectedVersion": 1
+          },
+          "4"
+        ]
+      ]
+    },
+    {
+      "step": 53,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 6,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 6
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 4
+              }
+            ]
+          },
+          "19"
+        ]
+      ]
+    },
+    {
+      "step": 54,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 2,
+            "stops": [
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 1
+              },
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 4
+              }
+            ]
+          },
+          "5"
+        ]
+      ]
+    },
+    {
+      "step": 55,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a5}/reallocate",
+          {
+            "expectedVersion": 2,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 15,
+                "expectedRequestVersion": 10
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 2,
+                "expectedRequestVersion": 10
+              }
+            ]
+          },
+          "55"
+        ]
+      ]
+    },
+    {
+      "step": 56,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/assignments/{a5}/receive",
+          {
+            "expectedVersion": 3,
+            "requestId": "32-blanket-A",
+            "quantity": 3
+          },
+          "56"
+        ]
+      ]
+    },
+    {
+      "step": 57,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 9,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 2,
+                "expectedRequestVersion": 11
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 4,
+                "expectedRequestVersion": 11
+              }
+            ]
+          },
+          "57"
+        ]
+      ]
+    },
+    {
+      "step": 58,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 0,
+            "expectedVersion": 12
+          },
+          "58"
+        ]
+      ]
+    },
+    {
+      "step": 59,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/assignments/{a2}/pickup",
+          {
+            "expectedVersion": 1
+          },
+          "21"
+        ]
+      ]
+    },
+    {
+      "step": 60,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 3,
+            "stops": [
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 2
+              },
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 5
+              }
+            ]
+          },
+          "6"
+        ]
+      ]
+    },
+    {
+      "step": 61,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 11,
+            "stops": [
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 5,
+                "expectedRequestVersion": 13
+              },
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 1,
+                "expectedRequestVersion": 12
+              }
+            ]
+          },
+          "61"
+        ]
+      ]
+    },
+    {
+      "step": 62,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v2",
+          "/bundles/32-jacket-2/claim",
+          {
+            "requestId": "32-jacket-B",
+            "expectedBundleVersion": 1,
+            "expectedRequestVersion": 6
+          },
+          "62"
+        ]
+      ],
+      "bindAssignment": "{a6}"
+    },
+    {
+      "step": 63,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-v1",
+          "/bundles/32-jacket-0/claim",
+          {
+            "requestId": "32-jacket-B",
+            "expectedBundleVersion": 3,
+            "expectedRequestVersion": 7
+          },
+          "63"
+        ]
+      ],
+      "bindAssignment": "{a7}"
+    },
+    {
+      "step": 64,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 11,
+            "stops": [
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 1,
+                "expectedRequestVersion": 13
+              },
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 5,
+                "expectedRequestVersion": 12
+              }
+            ]
+          },
+          "64"
+        ]
+      ]
+    },
+    {
+      "step": 65,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/requests/32-jacket-B",
+          {
+            "target": 18,
+            "expectedVersion": 8
+          },
+          "65"
+        ]
+      ]
+    },
+    {
+      "step": 66,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/requests/32-jacket-B",
+          {
+            "target": 36,
+            "expectedVersion": 9
+          },
+          "66"
+        ]
+      ]
+    },
+    {
+      "step": 67,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a1}/reallocate",
+          {
+            "expectedVersion": 11,
+            "stops": [
+              {
+                "requestId": "32-blanket-B",
+                "quantity": 3,
+                "expectedRequestVersion": 12
+              },
+              {
+                "requestId": "32-blanket-A",
+                "quantity": 3,
+                "expectedRequestVersion": 13
+              }
+            ]
+          },
+          "67"
+        ]
+      ]
+    },
+    {
+      "step": 68,
+      "concurrent": false,
+      "calls": [
+        [
+          "demo-coordinator",
+          "/assignments/{a6}/cancel",
+          {
+            "expectedVersion": 1
+          },
+          "68"
+        ]
+      ]
+    },
+    {
+      "step": 69,
+      "concurrent": true,
+      "calls": [
+        [
+          "demo-manager-B",
+          "/requests/32-blanket-B",
+          {
+            "target": 12,
+            "expectedVersion": 12
+          },
+          "69"
+        ],
+        [
+          "demo-manager-A",
+          "/requests/32-blanket-A",
+          {
+            "target": 0,
+            "expectedVersion": 13
+          },
+          "69-b"
+        ]
+      ]
+    }
+  ]
+}
