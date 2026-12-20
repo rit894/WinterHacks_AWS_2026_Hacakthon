@@ -16,3 +16,16 @@ dist/
 *.db-*
 *.sqlite*
 dynamodb-local-metadata.json
+# Ignore build artifacts, dependencies, and local secrets
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+*.log
+*.tsbuildinfo
+playwright-report/
+test-results/
+frontend/playwright-report/
+frontend/test-results/
+.DS_Store
