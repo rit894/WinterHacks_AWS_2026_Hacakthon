@@ -38,6 +38,8 @@ def recommend_claims(
     *,
     per_bundle_limit: int = 3,
 ) -> ClaimRecommendations:
+    if type(per_bundle_limit) is not int or per_bundle_limit < 1:
+        raise ValueError("per_bundle_limit must be a positive integer")
     per_bundle: list[tuple[int, int, str, tuple[ClaimCandidate, ...]]] = []
     skipped: list[tuple[str, str]] = []
 
@@ -87,8 +89,14 @@ def recommend_claims(
 
 
 def materialize_claim_body(candidate: ClaimCandidate) -> dict[str, str | int]:
-    if candidate.quantity < 1:
-        raise NotReady("Candidate quantity must be >= 1")
+    if (not isinstance(candidate, ClaimCandidate)
+            or not all(isinstance(v, str) and v.strip() for v in (candidate.bundleId, candidate.requestId))
+            or not all(type(v) is int and v > 0 for v in (
+                candidate.quantity, candidate.expectedBundleVersion,
+                candidate.expectedRequestVersion, candidate.openNeed))
+            or candidate.quantity > candidate.openNeed
+            or type(candidate.slack) is not int or candidate.slack != candidate.openNeed - candidate.quantity):
+        raise NotReady("Invalid candidate identity, version or available capacity")
     return {
         "requestId": candidate.requestId,
         "expectedBundleVersion": candidate.expectedBundleVersion,

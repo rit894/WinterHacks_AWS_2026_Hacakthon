@@ -170,7 +170,7 @@ Each row is a parametrised group; every sub-case must return `ok=False`, the sta
 | R22 | P0 | FX-MANY: `|old ∪ new| = 30` vs `31` | READY at 30; `LIMIT_EXCEEDED` at 31 |
 | R23 | P0 | FX-MANY: `|history ∪ new| = 30` vs `31` | same |
 | R24 | P0 | caps sum ≥ L but 31 keys needed by policy order, 30 by capacity order | second pass READY with note "reordered to fit backend limits" |
-| R25 | P0 | caps sum ≥ L but unreachable within bounds by the heuristic | `LIMIT_EXCEEDED`, message distinguishes from shortage, **never** says "no capacity" |
+| R25 | P0 | caps sum ≥ L but unreachable within bounds after exact fallback | `LIMIT_EXCEEDED`, message distinguishes from shortage, **never** says "no capacity" |
 | R26 | P0 | any INVALID snapshot | `INVALID_SNAPSHOT`, `stops=()`, no body |
 
 ## 8. F — Freshness and body materialisation (added; not in brief)
@@ -310,9 +310,24 @@ Critical blockers from the brief map to: double claim (C01), inventory loss (D01
 - **Mutation checks (scratch copies, 9/9 caught):** `M1–M5`, `P0-1`, `P0-2`, `P1-3`, `P1-4`.
 - **NOT RUN:**
   - `C09`, `I07` — MNSS browser UI tests
-  - `I04` — transient DynamoDB `503` fault injection
-  - `I08` — runtime credential/network isolation check (static AST check `X01` passed)
   - `P01–P08` — P1 optional modules (`distance`, `routing`, `weather`, maps) deferred
-  - `M01–M15` — full standalone mutation runner (`check_planner_mutations.py`) not created
   - `V3`, `V4`, `V6` — phase gate rows in `RVVK.md`, not individual pytest functions
   - AWS deployment (all results are local DynamoDB Local `3.3.2` on macOS)
+
+### Follow-up verification against rith 073e955
+
+182 passed in a combined scratch checkout. The 140 prior unit/property cases and 20 new safety cases ran alongside 21 existing HTTP cases and one new HTTP fault test. The HTTP run used the real local API with loopback Moto 5.2.7 storage and a temporary per-reset seeded table harness replacing the external reset script. This is separate from the earlier DynamoDB Local results. No AWS deployment or browser coverage is implied.
+
+- I04 passed on Moto. `test_planner_retry.py` injects transaction conflicts through the backend retry budget, checks 503 and unchanged board, then retries and replays the identical claim once each. Run with the backend store fixture in a combined checkout using `python -m pytest -q backend/tests/test_planner_retry.py`. Standalone RVVK skips this backend-dependent test.
+- I08 passed. `python -m pytest -q backend/tests/test_planner_safety.py` exercises all three CLI commands in clean subprocesses with an empty home, no AWS environment and a Python socket audit guard. It also tests malformed and incomplete approvals.
+- C09 and I07 require MNSS browser verification. The removed-destination race window remains as described in the contract.
+
+### Strict verification update — 20 December 2026
+
+The combined run against backend 073e955 passed 196 cases including 21 HTTP scenarios and one retry fault injection. The storage fixture used Moto 5.2.7 on loopback. The 174 standalone cases include 500 deterministic comparisons with exhaustive capacity search inside one test. All 15 isolated mutation cases produced assertion failures after a clean baseline.
+
+Run from the project root with Python and pytest:
+
+- Standalone mutation audit: `python -B -m backend.tests.check_planner_mutations`.
+- Combined checkout with the backend dependencies and DynamoDB Local installed: set `$env:PLANNER_ISOLATED='1'` in PowerShell and run `python -m pytest -q backend/tests/test_planner_integration.py backend/tests/test_planner_integration_extra.py backend/tests/test_planner_retry.py`. The integration fixtures use fresh loopback tables without an external Bash reset script.
+- Browser checks C09 and I07, AWS deployment and atomic version checks for dropped shelters remain outside the planner. No API changes.

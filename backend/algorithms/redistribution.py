@@ -18,6 +18,11 @@ class Limits:
     old_new_union: int = 30
     history_new_union: int = 30
 
+    def __post_init__(self) -> None:
+        for value in (self.old_new_union, self.history_new_union):
+            if type(value) is not int or not 1 <= value <= 30:
+                raise ValueError("Destination limits must be integers from 1 to 30")
+
 
 @dataclass(frozen=True)
 class ProposedStop:
@@ -130,6 +135,31 @@ def _within_limits(
         len(old_keys | new_keys) <= limits.old_new_union
         and len(history_keys | new_keys) <= limits.history_new_union
     )
+
+
+def _bounded_order(candidates: list[tuple[Request, int, int]], old: set[str],
+                   history: set[str], limits: Limits, load: int) -> list[tuple[Request, int, int]]:
+    """Find a feasible subset when the priority and retention orders both fail.
+
+    For a fixed number of entirely new stops the two remaining budgets
+    are independent. Within each class the largest capacities dominate.
+    """
+    old_room = limits.old_new_union - len(old)
+    history_room = limits.history_new_union - len(history)
+    groups: dict[tuple[bool, bool], list[tuple[Request, int, int]]] = {
+        (a, b): [] for a in (True, False) for b in (True, False)
+    }
+    for row in sorted(candidates, key=lambda x: (-x[2], x[0].id)):
+        rid = row[0].id
+        groups[rid in old, rid in history].append(row)
+    new = groups[False, False]
+    for n in range(min(old_room, history_room, len(new)) + 1):
+        chosen = (groups[True, True] + groups[True, False][:history_room - n]
+                  + groups[False, True][:old_room - n] + new[:n])
+        if sum(row[2] for row in chosen) >= load:
+            ids = {row[0].id for row in chosen}
+            return [row for row in candidates if row[0].id in ids]
+    return []
 
 
 def propose_redistribution(
@@ -283,6 +313,9 @@ def propose_redistribution(
             key=lambda x: (0 if (x[1] > 0 or x[0].id in history_keys) else 1, -x[2], x[0].id),
         )
         stops2, shortage2 = _greedy_fill(order2, load)
+        if total_cap >= load and not _within_limits(stops2, old_keys, history_keys, limits):
+            exact = _bounded_order(order1, old_keys, history_keys, limits, load)
+            stops2, shortage2 = _greedy_fill(exact, load)
         if shortage2 == 0 and _within_limits(stops2, old_keys, history_keys, limits):
             stops, shortage = stops2, shortage2
             status = "READY"
@@ -387,6 +420,15 @@ def _validate_captured(proposal: RedistributionProposal) -> list[Change]:
     issues: list[Change] = []
     cap = proposal.captured
 
+    if (not isinstance(cap, CapturedVersions) or not isinstance(cap.requests, tuple)
+            or not isinstance(cap.involvedRequests, tuple)
+            or not isinstance(proposal.stops, tuple) or not isinstance(proposal.removed, tuple)
+            or not all(isinstance(s, ProposedStop) for s in proposal.stops)
+            or not all(isinstance(s, RemovedStop) for s in proposal.removed)
+            or not isinstance(proposal.reasons, tuple)
+            or not all(isinstance(r, str) for r in proposal.reasons)):
+        return [Change("proposal", "structure", detail="Malformed proposal fields")]
+
     def _valid_pair(pair: object) -> bool:
         return (
             isinstance(pair, tuple)
@@ -440,7 +482,55 @@ def _validate_captured(proposal: RedistributionProposal) -> list[Change]:
                 break
             seen_inv.add(rid)
 
+    if not issues:
+        problem = _intent_error(proposal)
+        if problem:
+            issues.append(Change("proposal", "intent", detail=problem))
     return issues
+
+
+def _intent_error(p: RedistributionProposal) -> str | None:
+    """Only complete READY proposals may be checked or materialized."""
+    def count(n: object, minimum: int = 0) -> bool:
+        return type(n) is int and n >= minimum
+
+    if (p.status != "READY" or not count(p.load, 1)
+            or not count(p.shortage) or p.shortage or not count(p.unplaced) or p.unplaced
+            or type(p.noop) is not bool or not isinstance(p.inputFingerprint, str)
+            or not p.inputFingerprint or not p.stops):
+        return "Expected a complete READY proposal"
+    versions = dict(p.captured.requests)
+    seen: set[str] = set()
+    for row in (*p.stops, *p.removed):
+        rid = row.requestId
+        if not isinstance(rid, str) or not rid or rid in seen:
+            return "Invalid or repeated destination"
+        seen.add(rid)
+        if isinstance(row, ProposedStop):
+            version = row.expectedRequestVersion
+            if (not count(row.quantity, 1) or not count(row.capacity, row.quantity)
+                    or not count(row.previousOutstanding)
+                    or row.retained is not (row.previousOutstanding > 0)
+                    or not isinstance(row.rationale, str)):
+                return "Invalid proposed stop"
+        else:
+            version = row.version
+            if not count(row.previousOutstanding, 1) or not isinstance(row.reason, str):
+                return "Invalid removed stop"
+        if not count(version, 1) or versions.get(rid) != version:
+            return "Missing or inconsistent destination version"
+    if len(seen) > Limits().old_new_union:
+        return "Too many affected destinations"
+    if seen != set(p.captured.involvedRequests):
+        return "Involved requests must cover exactly the proposed and removed stops"
+    if (sum(s.quantity for s in p.stops) != p.load
+            or sum(s.previousOutstanding for s in (*p.stops, *p.removed)) != p.load):
+        return "Outstanding load mismatch"
+    if p.noop != (not p.removed and all(s.previousOutstanding == s.quantity for s in p.stops)):
+        return "Inconsistent noop flag"
+    if compute_fingerprint({"assignmentId": p.assignmentId, "body": _body(p)}) != p.intentFingerprint:
+        return "Intent fingerprint mismatch"
+    return None
 
 
 def check_freshness(
@@ -481,6 +571,19 @@ def check_freshness(
         elif actual_a.version != exp_ver:
             changes.append(Change("assignment", aid, exp_ver, actual_a.version, "Version changed"))
 
+        elif proposal.captured.bundle is not None:
+            old = {s.requestId: s.quantity - s.delivered for s in actual_a.stops
+                   if s.quantity > s.delivered}
+            recorded = {s.requestId: s.previousOutstanding for s in (*proposal.stops, *proposal.removed)
+                        if s.previousOutstanding}
+            history = {s.requestId for s in actual_a.stops if s.delivered > 0}
+            if (not _within_limits(proposal.stops, set(old), history, Limits())
+                    or actual_a.bundleId != proposal.captured.bundle[0] or old != recorded
+                    or actual_a.status != "in_transit"):
+                return FreshnessResult("INVALID_PROPOSAL", (
+                    Change("assignment", aid, detail="Bundle or outstanding destinations disagree"),
+                ), (), True)
+
     if proposal.captured.bundle is not None:
         bid, exp_ver = proposal.captured.bundle
         actual_b = next((b for b in fresh.bundles if b.id == bid), None)
@@ -506,6 +609,16 @@ def check_freshness(
             else:
                 advisory.append(chg)
 
+    if not changes:
+        assert actual_b is not None
+        for stop in proposal.stops:
+            req = req_map[stop.requestId]
+            capacity = max(0, req.target - req.delivered - (req.allocated - stop.previousOutstanding))
+            if req.item != actual_b.item or stop.capacity != capacity:
+                return FreshnessResult("INVALID_PROPOSAL", (
+                    Change("request", req.id, detail="Item or capacity mismatch"),
+                ), (), True)
+
     if changes:
         return FreshnessResult(
             status="STALE_SNAPSHOT",
@@ -524,8 +637,14 @@ def check_freshness(
 def materialize_reallocate_body(proposal: RedistributionProposal) -> dict[str, object]:
     if proposal.status != "READY":
         raise NotReady(f"Cannot materialize proposal with status {proposal.status!r}")
-    if proposal.captured.assignment is None:
-        raise NotReady("Proposal is missing captured assignment version")
+    issues = _validate_captured(proposal)
+    if issues:
+        raise NotReady(issues[0].detail)
+    return _body(proposal)
+
+
+def _body(proposal: RedistributionProposal) -> dict[str, object]:
+    assert proposal.captured.assignment is not None
     return {
         "expectedVersion": proposal.captured.assignment[1],
         "stops": [

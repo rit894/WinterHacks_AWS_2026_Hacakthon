@@ -46,3 +46,9 @@ Real generated examples: [`docs/planner_examples/`](planner_examples/README.md).
 6. On HTTP `409` from the backend, refresh `GET /board` and recompute.
 7. Approve by sending the existing `POST /assignments/{id}/reallocate` with the exact `requestBody` and a **stable `Idempotency-Key`** kept across retries of the same attempt (never create a new key while the first outcome is unknown).
 8. `needsReview === true` blocks `pickup` and `receive` on the backend (`409`). Disable those buttons and show "Route under review."
+
+### Approval and retries
+
+Pass the complete, unedited READY redistribution output to freshness with a newly read coordinator board. Require FRESH for the same intent before submitting the original requestBody. A null reasons list, incomplete affected requests, inconsistent body or altered quantities must block submission. On INVALID_PROPOSAL discard the preview and generate a new one. Require fresh explicit approval after recomputing. A READY noop may still need approval to clear needsReview.
+
+On 503 or unknown outcome keep the identical user, route, body and idempotency key for retry. Never auto-submit a recomputed plan. Freshness is a preflight check. The locked API does not take removed destination versions, so a change after this check can escape detection.

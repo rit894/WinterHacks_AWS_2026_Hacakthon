@@ -279,6 +279,7 @@ function propose_redistribution(S, aid, limits):
     if not within_limits(plan1, old, history, limits):
         order2 ← sort cands by ( retained_or_history_first, −cap, r.id )                    # limit-minimising order
         plan2  ← greedy_fill(order2, L)
+        if not within_limits(plan2, old, history, limits) and Σ cap ≥ L: plan2 ← greedy_fill(bounded_order(order1, old, history, limits, L), L)
         if plan2.shortage == 0 and within_limits(plan2, old, history, limits): result ← plan2 (note "reordered to fit backend limits")
         else: status ← LIMIT_EXCEEDED  if (Σ cap ≥ L) else INSUFFICIENT_CAPACITY
     status ← READY iff result.shortage == 0 and within limits
@@ -298,7 +299,7 @@ function within_limits(plan, old, history, limits):
 
 **Why greedy is enough here.** One item, splittable load, independent per-request capacities (capacities do not interact because `other_alloc` is fixed by *other* assignments). Then a full allocation exists iff `Σ cap ≥ L`, and greedy finds one whenever it exists. This was cross-checked on 20,000 small random cases against exhaustive enumeration in a scratch script (not delivered; the test plan requires a repository equivalent). No travel optimisation, no optimality claim.
 
-**Limit-minimising second pass is a heuristic.** `|old ∪ new|` always counts removed old destinations, so the only lever is the number of *new* keys; descending capacity minimises that count. If neither pass fits the bounds, status is `LIMIT_EXCEEDED` with a reason that distinguishes "capacity exists but not found within bounds" from true shortage. It must **not** say "no capacity" (brief requirement). No multi-transaction workaround is proposed.
+**Exact feasibility fallback.** For each possible count of entirely new stops, reserve one slot in each union per new stop. Old-only destinations consume history slots, history-only destinations consume old slots, and destinations in both consume neither. Choosing the largest capacities within those separate budgets maximises placeable quantity for each count. Greedy fill on the selected subset preserves the policy order. This assumes one splittable item and independent capacities.
 
 ### 5.3 Arithmetic and invariants
 
@@ -530,7 +531,7 @@ All subcommands emit canonical JSON containing `status`, `reasons`, `stops`, `sh
 ## 12. Known limitations
 
 - **Removed-destination freshness window:** removed-destination versions are retained in the planner snapshot and re-checked just before submission via `check_freshness`, but a small race window remains between that check and the backend commit. The backend's transactional guards remain the real protection and cannot detect every change since the planner snapshot. Rith agreed to consider a contract extension only if needed after integration.
-- **Pass 2 limit-minimising heuristic:** pass 2 of `propose_redistribution` is a heuristic that ignores urgency and could report `LIMIT_EXCEEDED` when a plan within limits exists; this is relevant only near 30 destinations.
+- After both preferred orders fail, the planner checks exact feasibility under both 30-key limits. This does not optimise travel distance.
 - **PR02 oracle scope:** the `itertools.product` oracle covers one shelter, at most 4 requests, and small capacities, and does not exercise backend destination limits.
 - **Environment:** all results are against `rith@073e955` on a local backend with DynamoDB Local on macOS; no AWS deployment was tested.
 
@@ -542,3 +543,7 @@ All subcommands emit canonical JSON containing `status`, `reasons`, `stops`, `sh
 - **`E_UNREVIEWED_EXCESS`:** requires `(stop.quantity - stop.delivered) > 0` on the matching stop (aligned with `requests.py` `ACTIVE#` links). Fully delivered stops are not flagged.
 - **Inventory completeness:** coordinator scope requires **exactly one** inventory row per supported item (`blanket`, `jacket`): `E_INVENTORY_MISSING` (`retryable=False`) if missing, `E_INVENTORY_DUP` (`retryable=False`) if duplicated, `E_ENUM` for unknown items.
 - **Malformed enum types:** every enum field checks `isinstance(value, str)` before set membership, returning `E_TYPE` instead of raising `TypeError: unhashable type`.
+
+### Approval validation update
+
+Freshness accepts the complete READY redistribution output only. It checks the typed stops, removed records, exact involved set, versions, outstanding load, noop, request body and intent fingerprint. With an unchanged assignment version it also checks the actual bundle, prior outstanding quantities and history limits. Unchanged involved versions require matching capacity and item. Unrelated considered alternatives remain advisory. A fingerprint is a consistency check, not proof of authorship. The backend remains authoritative.

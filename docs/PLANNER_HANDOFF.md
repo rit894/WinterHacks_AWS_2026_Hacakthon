@@ -132,7 +132,7 @@ How each part contributes: the **backend transaction** solves the simultaneous c
 | `GET /board` torn read causes false INVALID | low–medium | `retryable`, one refetch (Q3) |
 | Planner not in Lambda | low for local demo, high if "deployed" is claimed | never claim deployed planner |
 | Limits lower than assumed (30 / 80) | medium | parameters; Q4; tests R22–R25 |
-| Greedy heuristic fails bounds when capacity exists | low | `LIMIT_EXCEEDED` wording; manual path |
+| Neither preferred ordering fits | low | Exact bounded fallback before reporting LIMIT_EXCEEDED |
 | Test baseline drift (223 vs 216) | low | re-measure before/after |
 | Time: 3-person hackathon; P1 work eats P0 | high | strict P0-first gates in `RVVK.md` |
 | Preview adapter becomes a de-facto API | medium | label "non-authoritative", no credentials, loopback only, Rith approval |
@@ -157,6 +157,16 @@ How each part contributes: the **backend transaction** solves the simultaneous c
 ## 10. Known limitations
 
 - **Removed-destination freshness window:** removed-destination versions are retained in the planner snapshot and re-checked just before submission via `check_freshness`, but a small race window remains between that check and the backend commit. The backend's transactional guards remain the real protection and cannot detect every change since the planner snapshot. Rith agreed to consider a contract extension only if needed after integration.
-- **Pass 2 limit-minimising heuristic:** pass 2 of `propose_redistribution` is a heuristic that ignores urgency and could report `LIMIT_EXCEEDED` when a plan within limits exists; this is relevant only near 30 destinations.
+- After both preferred orders fail, the planner checks exact feasibility under both 30-key limits. This does not optimise travel distance.
 - **PR02 oracle scope:** the `itertools.product` oracle covers one shelter, at most 4 requests, and small capacities, and does not exercise backend destination limits.
 - **Environment:** all results are against `rith@073e955` on a local backend with DynamoDB Local on macOS; no AWS deployment was tested.
+
+### Strict verification update — 20 December 2026
+
+The combined run against backend 073e955 passed 196 cases including 21 HTTP scenarios and one retry fault injection. The storage fixture used Moto 5.2.7 on loopback. The 174 standalone cases include 500 deterministic comparisons with exhaustive capacity search inside one test. All 15 isolated mutation cases produced assertion failures after a clean baseline.
+
+Run from the project root with Python and pytest:
+
+- Standalone mutation audit: `python -B -m backend.tests.check_planner_mutations`.
+- Combined checkout with the backend dependencies and DynamoDB Local installed: set `$env:PLANNER_ISOLATED='1'` in PowerShell and run `python -m pytest -q backend/tests/test_planner_integration.py backend/tests/test_planner_integration_extra.py backend/tests/test_planner_retry.py`. The integration fixtures use fresh loopback tables without an external Bash reset script.
+- Browser checks C09 and I07, AWS deployment and atomic version checks for dropped shelters remain outside the planner. No API changes.

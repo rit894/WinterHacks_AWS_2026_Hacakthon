@@ -73,7 +73,6 @@ Automated scan of `docs/PLANNER_TEST_MATRIX.md` IDs against `backend/tests/test_
   - `C02 C03 C04 C05 C06 C07 C08 C09` — additional concurrency/approval matrix cases beyond `C01` and scenario `g`
   - `D06` — additional demo variant not yet automated
   - `I01 I02 I03 I04 I05 I06 I07 I08` — additional retry/auth/error-handling matrix cases
-  - `M01–M15` — full standalone mutation runner (`check_planner_mutations.py`) not created; only `M1–M5` were run in scratch copies
   - `P01 P02 P03 P04 P05 P06 P07 P08` — P1 optional modules (`distance`, `routing`, `weather`, maps) deferred
   - `V3 V4 V6` — phase gate rows in the matrix
 - **Not tested:** AWS deployment (all results are local DynamoDB Local on macOS).
@@ -148,9 +147,23 @@ Automated scan of `docs/PLANNER_TEST_MATRIX.md` IDs against `backend/tests/test_
 
 ### Remaining `NOT RUN` Matrix IDs
 - `C09`, `I07` (MNSS browser UI tests)
-- `I04` (transient DynamoDB `503` fault injection)
-- `I08` (runtime credential/network isolation check; static AST check `X01` passes)
-- `D06` (covered by `test_d06_jackets_parallel_to_blankets` — PASSED above)
 - `P01–P08` (P1 optional modules deferred)
-- `M01–M15` standalone runner (`check_planner_mutations.py`) not created; 9 targeted mutations above executed in scratch copies
 - AWS deployment (all results are local DynamoDB Local on macOS)
+
+### Follow-up verification against rith 073e955
+
+182 passed in a combined scratch checkout. The 140 prior unit/property cases and 20 new safety cases ran alongside 21 existing HTTP cases and one new HTTP fault test. The HTTP run used the real local API with loopback Moto 5.2.7 storage and a temporary per-reset seeded table harness replacing the external reset script. This is separate from the earlier DynamoDB Local results. No AWS deployment or browser coverage is implied.
+
+- I04 passed on Moto. `test_planner_retry.py` injects transaction conflicts through the backend retry budget, checks 503 and unchanged board, then retries and replays the identical claim once each. Run with the backend store fixture in a combined checkout using `python -m pytest -q backend/tests/test_planner_retry.py`. Standalone RVVK skips this backend-dependent test.
+- I08 passed. `python -m pytest -q backend/tests/test_planner_safety.py` exercises all three CLI commands in clean subprocesses with an empty home, no AWS environment and a Python socket audit guard. It also tests malformed and incomplete approvals.
+- C09 and I07 require MNSS browser verification. The removed-destination race window remains as described in the contract.
+
+### Strict verification update — 20 December 2026
+
+The combined run against backend 073e955 passed 196 cases including 21 HTTP scenarios and one retry fault injection. The storage fixture used Moto 5.2.7 on loopback. The 174 standalone cases include 500 deterministic comparisons with exhaustive capacity search inside one test. All 15 isolated mutation cases produced assertion failures after a clean baseline.
+
+Run from the project root with Python and pytest:
+
+- Standalone mutation audit: `python -B -m backend.tests.check_planner_mutations`.
+- Combined checkout with the backend dependencies and DynamoDB Local installed: set `$env:PLANNER_ISOLATED='1'` in PowerShell and run `python -m pytest -q backend/tests/test_planner_integration.py backend/tests/test_planner_integration_extra.py backend/tests/test_planner_retry.py`. The integration fixtures use fresh loopback tables without an external Bash reset script.
+- Browser checks C09 and I07, AWS deployment and atomic version checks for dropped shelters remain outside the planner. No API changes.

@@ -178,7 +178,7 @@ def validate_snapshot(
             add("E_TYPE", path, "Object must be a mapping")
             return False
         ok = True
-        for req_k in required:
+        for req_k in sorted(required):
             if req_k not in obj:
                 add("E_TYPE", f"{path}.{req_k}", f"Missing required field {req_k!r}")
                 ok = False
@@ -524,6 +524,8 @@ def validate_snapshot(
         live = live_by_bundle.get(b.id, [])
         if b.status == "available" and live:
             add("E_STATUS_MISMATCH", f"$.bundles[{b.id}]", "Available bundle has live assignment")
+        if scope == "coordinator" and b.status in LIVE_ASSIGNMENT_STATUSES and not live:
+            add("E_STATUS_MISMATCH", f"$.bundles[{b.id}]", "Active bundle missing its assignment")
         if len(live) > 1:
             add("E_STATUS_MISMATCH", f"$.bundles[{b.id}]", "Bundle has multiple live assignments")
 

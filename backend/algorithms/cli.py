@@ -14,6 +14,8 @@ from backend.algorithms.models import (
 )
 from backend.algorithms.redistribution import (
     CapturedVersions,
+    ProposedStop,
+    RemovedStop,
     RedistributionProposal,
     check_freshness,
     explain_shortage,
@@ -45,16 +47,27 @@ class _JsonArgumentParser(argparse.ArgumentParser):
         _emit_error(message, status="BAD_ARGUMENTS")
 
 
+def _unique_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("Duplicate object field")
+    return obj
+
+
+def _invalid_constant(value: str) -> NoReturn:
+    raise ValueError(f"Non-JSON number {value}")
+
+
 def _read_json(source: str) -> Any:
     try:
         if source == "-":
             raw = sys.stdin.read()
         else:
             raw = Path(source).read_text(encoding="utf-8")
-        return json.loads(raw)
+        return json.loads(raw, object_pairs_hook=_unique_fields, parse_constant=_invalid_constant)
     except OSError as exc:
         _emit_error(f"Failed to read {source!r}: {exc}", status="IO_ERROR")
-    except json.JSONDecodeError as exc:
+    except (ValueError, RecursionError) as exc:
         _emit_error(f"Invalid JSON in {source!r}: {exc}", status="INVALID_JSON")
 
 
@@ -263,20 +276,26 @@ def _parse_proposal_for_freshness(raw: Any) -> RedistributionProposal:
         requests=tuple(reqs),
         involvedRequests=tuple(involved),
     )
-    return RedistributionProposal(
-        status=raw.get("status", "READY"),
-        assignmentId=assignment_id,
-        load=raw.get("load", 0),
-        shortage=raw.get("shortage", 0),
-        stops=(),
-        removed=(),
-        unplaced=raw.get("unplaced", 0),
-        reasons=tuple(raw.get("reasons", [])),
-        noop=bool(raw.get("noop", False)),
-        captured=captured,
-        inputFingerprint=raw.get("inputFingerprint", ""),
-        intentFingerprint=raw.get("intentFingerprint"),
-    )
+    reasons = raw.get("reasons")
+    if not isinstance(reasons, list) or not all(isinstance(r, str) for r in reasons):
+        _emit_error("reasons must be a list of strings", status="INVALID_PROPOSAL")
+    if not isinstance(raw.get("stops"), list) or not isinstance(raw.get("removed"), list):
+        _emit_error("stops and removed must be arrays", status="INVALID_PROPOSAL")
+    try:
+        proposal = RedistributionProposal(
+            status=raw["status"], assignmentId=assignment_id, load=raw["load"],
+            shortage=raw["shortage"], unplaced=raw["unplaced"],
+            stops=tuple(ProposedStop(**row) for row in raw["stops"]),
+            removed=tuple(RemovedStop(**row) for row in raw["removed"]),
+            reasons=tuple(reasons), noop=raw["noop"], captured=captured,
+            inputFingerprint=raw["inputFingerprint"], intentFingerprint=raw["intentFingerprint"],
+        )
+        expected = materialize_reallocate_body(proposal)
+        if canonical_json(raw.get("requestBody")) != canonical_json(expected):
+            _emit_error("requestBody disagrees with proposal", status="INVALID_PROPOSAL")
+    except (KeyError, TypeError, ValueError, RecursionError) as exc:
+        _emit_error(f"Invalid redistribution proposal: {exc}", status="INVALID_PROPOSAL")
+    return proposal
 
 
 def _cmd_freshness(args: argparse.Namespace) -> int:
@@ -286,6 +305,9 @@ def _cmd_freshness(args: argparse.Namespace) -> int:
     proposal = _parse_proposal_for_freshness(proposal_raw)
     fresh_snap = _load_validated_snapshot(args.board, scope="coordinator")
     result = check_freshness(proposal, fresh_snap)
+
+    if result.status == "INVALID_PROPOSAL":
+        _emit_error("; ".join(c.detail for c in result.changes), status="INVALID_PROPOSAL")
 
     output: dict[str, Any] = {
         "advisory": [

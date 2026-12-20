@@ -13,6 +13,8 @@ from uuid import uuid4
 
 import pytest
 
+from backend.tests.planner_runtime import _configure_reset, isolated_api  # noqa: F401
+
 from backend.algorithms import (
     check_freshness,
     materialize_reallocate_body,
@@ -25,8 +27,11 @@ API_URL = os.environ.get("PLANNER_API_URL", "").rstrip("/")
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RESET_SCRIPT = REPO_ROOT.parent / "reset_backend.sh"
 
-pytestmark = pytest.mark.skipif(not API_URL, reason="PLANNER_API_URL not set")
+ISOLATED = os.environ.get("PLANNER_ISOLATED") == "1"
+pytestmark = pytest.mark.skipif(not (ISOLATED or API_URL), reason="Set PLANNER_ISOLATED=1 with backend")
 
+
+RESET_FUNCTION = "_reset"
 INV_FIELDS = ("available", "reserved", "inTransit", "delivered")
 
 
