@@ -1,4 +1,5 @@
 # Run in the foreground. Stop from another terminal with scripts/stop_local.ps1.
+param([switch]$WithFrontend)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $previousMode = $env:WARMROUTE_LOCAL
@@ -22,7 +23,11 @@ try {
     }
     if (!$python) { $python = 'python' }
     $env:WARMROUTE_LOCAL = '1'
-    & $python -B -m local.runtime
+    if ($WithFrontend) {
+        & $python -B -m local.runtime --frontend
+    } else {
+        & $python -B -m local.runtime
+    }
     if ($LASTEXITCODE -ne 0) { throw 'WarmRoute failed. Check Java, Python and local ports 3000/8000.' }
 }
 finally {
