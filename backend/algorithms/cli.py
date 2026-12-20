@@ -61,9 +61,9 @@ def _invalid_constant(value: str) -> NoReturn:
 def _read_json(source: str) -> Any:
     try:
         if source == "-":
-            raw = sys.stdin.read()
+            raw = sys.stdin.read().removeprefix("\ufeff")
         else:
-            raw = Path(source).read_text(encoding="utf-8")
+            raw = Path(source).read_text(encoding="utf-8-sig")
         return json.loads(raw, object_pairs_hook=_unique_fields, parse_constant=_invalid_constant)
     except OSError as exc:
         _emit_error(f"Failed to read {source!r}: {exc}", status="IO_ERROR")

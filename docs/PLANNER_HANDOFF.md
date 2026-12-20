@@ -1,24 +1,10 @@
-# WarmRoute planner — handoff to Rith and MNSS (PLANNED, not agreed)
+# WarmRoute planner handoff
 
-**From:** RVVK · **Written:** 2026-12-19 · **Status:** proposal. **No teammate has reviewed or approved anything here. Silence is not agreement** (Rith's own `PROGRESS.md` uses the same rule).
+The planner is implemented. Team approval and joint browser verification are separate gates. The original 174 standalone tests and 15 mutations passed. A separate run of the 22 combined tests against DynamoDB Local with backend 073e955 passed in 23.16 seconds. The conflict test injects the error. Native AWS conflict behavior remains unverified.
 
-Read with [`PLANNER_CONTRACT.md`](PLANNER_CONTRACT.md), [`PLANNER_TEST_MATRIX.md`](PLANNER_TEST_MATRIX.md) and [`../RVVK.md`](../RVVK.md). All tests are NOT RUN.
+Use the CLI with a current coordinator board exported as UTF-8, with or without a Windows byte order mark. Import the complete proposal into the frontend. See [frontend instructions](PLANNER_FOR_MNSS.md).
 
----
-
-## 1. What RVVK hands over
-
-| To | Deliverable | When | State |
-|---|---|---|---|
-| Rith | `backend/algorithms/` pure module (stdlib only) and its tests | after V2 gate | PLANNED |
-| Rith | Questions Q1–Q10 below, answered in writing | before V1 coding | OPEN |
-| Rith | Optional preview adapter draft in `local/` (Option A) for review, not merged by RVVK | V3 | PLANNED |
-| MNSS | Planner JSON shapes (READY, shortage, stale, invalid) with annotated copy | V3 | in `PLANNER_CONTRACT.md` §6 |
-| MNSS | UI state table and messages (§5 here) | V3 | PLANNED |
-| MNSS | Fictional fixtures and a 7-step demo script | V6 | PLANNED |
-| Both | Evidence records split into backend / planner / frontend, all labelled local | V6 | PLANNED |
-
-RVVK does **not** hand over a write path: no endpoint, no key generation, no merge into `rith`/`mnss`/`main`.
+## Original planning notes and open decisions
 
 ## 2. Questions that need an answer (decisions, not assumptions)
 
@@ -54,7 +40,7 @@ python -B -m scripts.demo_run                 # terminal 2: scripted story (opti
 .\scripts\stop_local.ps1                      # stop and reset
 ```
 
-Frontend at exactly `http://localhost:5173`. Identity header `X-Demo-User` ∈ `demo-coordinator`, `demo-volunteer-1`, `demo-volunteer-2`, `demo-manager-a`, `demo-manager-b`. Local-only; anyone on the machine can choose a role; never expose the port. Needs Python 3.12, Java on PATH and DynamoDB Local 3.3.1 (paths default to `D:\tools_for_aws\...`). **I could not run this environment**, so planner-vs-backend compatibility is unverified until RVVK does it.
+Frontend at exactly `http://localhost:5173`. Identity header `X-Demo-User` ∈ `demo-coordinator`, `demo-volunteer-1`, `demo-volunteer-2`, `demo-manager-a`, `demo-manager-b`. Local-only; anyone on the machine can choose a role; never expose the port. Needs Python 3.12, Java on PATH and DynamoDB Local 3.3.1. See the combined local verification above.
 
 ## 5. Coordinator UI states (MNSS)
 
@@ -137,7 +123,7 @@ How each part contributes: the **backend transaction** solves the simultaneous c
 | Time: 3-person hackathon; P1 work eats P0 | high | strict P0-first gates in `RVVK.md` |
 | Preview adapter becomes a de-facto API | medium | label "non-authoritative", no credentials, loopback only, Rith approval |
 
-## 9. Completion checklist (all unchecked)
+## 9. Original planning checklist (historical)
 
 - [ ] Q1–Q12 answered or recorded as assumptions with owner
 - [ ] V0 evidence report accepted
@@ -159,7 +145,7 @@ How each part contributes: the **backend transaction** solves the simultaneous c
 - **Removed-destination freshness window:** removed-destination versions are retained in the planner snapshot and re-checked just before submission via `check_freshness`, but a small race window remains between that check and the backend commit. The backend's transactional guards remain the real protection and cannot detect every change since the planner snapshot. Rith agreed to consider a contract extension only if needed after integration.
 - After both preferred orders fail, the planner checks exact feasibility under both 30-key limits. This does not optimise travel distance.
 - **PR02 oracle scope:** the `itertools.product` oracle covers one shelter, at most 4 requests, and small capacities, and does not exercise backend destination limits.
-- **Environment:** all results are against `rith@073e955` on a local backend with DynamoDB Local on macOS; no AWS deployment was tested.
+- **Environment:** see the separate storage environments recorded above and below; no AWS deployment was tested.
 
 ### Strict verification update — 20 December 2026
 

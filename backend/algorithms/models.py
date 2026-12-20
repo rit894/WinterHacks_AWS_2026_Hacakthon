@@ -481,6 +481,10 @@ def validate_snapshot(
 
     live_by_bundle: dict[str, list[Assignment]] = {}
     for i, a in enumerate(assignments):
+        if a.status == "reserved" and any(s.delivered for s in a.stops):
+            add("E_STATUS_MISMATCH", f"$.assignments[{i}]", "Reserved load has recorded deliveries")
+        if a.status == "in_transit" and not any(s.quantity > s.delivered for s in a.stops):
+            add("E_STATUS_MISMATCH", f"$.assignments[{i}]", "In-transit load has no outstanding units")
         b = bundle_map.get(a.bundleId)
         if b is None:
             add("E_MISSING_REF", f"$.assignments[{i}].bundleId", f"Unknown bundleId {a.bundleId!r}")

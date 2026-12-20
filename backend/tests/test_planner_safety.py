@@ -107,3 +107,20 @@ runpy.run_module('backend.algorithms.cli', run_name='__main__')
     path = tmp_path / "preview.json"
     path.write_text(json.dumps(proposal))
     assert isolated("freshness", "--proposal", path, "--board", route)["status"] == "FRESH"
+
+
+def test_windows_utf8_board_export(route):
+    route.write_bytes(b"\xef\xbb\xbf" + route.read_bytes())
+    result = cli("redistribute", "--board", route, "--assignment", "AS1")
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["status"] == "READY"
+
+
+@pytest.mark.parametrize("status, delivered", [("reserved", 1), ("in_transit", 50)])
+def test_reject_impossible_live_load(route, status, delivered):
+    board = json.loads(route.read_text())
+    board["assignments"][0]["status"] = board["bundles"][0]["status"] = status
+    board["assignments"][0]["stops"][0]["delivered"] = delivered
+    result = validate_snapshot(board, scope="volunteer")
+    assert not result.ok
+    assert any(e.code == "E_STATUS_MISMATCH" for e in result.errors)
