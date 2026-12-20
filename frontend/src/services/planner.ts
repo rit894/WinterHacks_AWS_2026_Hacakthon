@@ -36,7 +36,7 @@ function isNonEmptyString(value: unknown): value is string {
 }
 
 function isPositiveInt(value: unknown): value is number {
-  return typeof value === "number" && Number.isInteger(value) && value >= 1;
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
 }
 
 function isVersionPair(value: unknown): value is readonly [string, number] {
@@ -46,6 +46,45 @@ function isVersionPair(value: unknown): value is readonly [string, number] {
     isNonEmptyString(value[0]) &&
     isPositiveInt(value[1])
   );
+}
+
+function validApproval(p: RedistributionProposal): boolean {
+  const body = p.requestBody;
+  const cap = p.captured;
+  if (p.status !== "READY" || !body || !isPositiveInt(p.load) ||
+      p.shortage !== 0 || p.unplaced !== 0 || !isNonEmptyString(p.intentFingerprint) ||
+      !isNonEmptyString(p.inputFingerprint) || !isVersionPair(cap.assignment) ||
+      !isVersionPair(cap.bundle) || cap.assignment[0] !== p.assignmentId ||
+      body.expectedVersion !== cap.assignment[1] || Object.keys(body).length !== 2 ||
+      !Array.isArray(body.stops) || !p.stops.length || body.stops.length !== p.stops.length ||
+      !p.reasons.every(isNonEmptyString) || !cap.requests.every(isVersionPair)) return false;
+
+  const versions = new Map(cap.requests);
+  const involved = new Set(cap.involvedRequests);
+  const rows = [...p.stops, ...p.removed];
+  const ids = new Set(rows.map((row) => row?.requestId));
+  if (ids.size > 30 || ids.size !== rows.length || versions.size !== cap.requests.length ||
+      involved.size !== cap.involvedRequests.length || involved.size !== ids.size ||
+      rows.some((r) => !r || !involved.has(r.requestId) || !versions.has(r.requestId))) return false;
+
+  for (const [i, stop] of p.stops.entries()) {
+    const write = body.stops[i];
+    if (!write || Object.keys(write).length !== 3 || write.requestId !== stop.requestId ||
+        write.quantity !== stop.quantity || write.expectedRequestVersion !== stop.expectedRequestVersion ||
+        stop.expectedRequestVersion !== versions.get(stop.requestId) ||
+        !isPositiveInt(stop.quantity) || !isPositiveInt(stop.capacity) || stop.quantity > stop.capacity ||
+        !Number.isSafeInteger(stop.previousOutstanding) || stop.previousOutstanding < 0 ||
+        stop.retained !== (stop.previousOutstanding > 0) || !isNonEmptyString(stop.rationale)) return false;
+  }
+  return p.removed.every((r) => isPositiveInt(r.previousOutstanding) &&
+      r.version === versions.get(r.requestId) && isNonEmptyString(r.reason)) &&
+    p.stops.reduce((n, s) => n + s.quantity, 0) === p.load &&
+    rows.reduce((n, s) => n + s.previousOutstanding, 0) === p.load &&
+    p.noop === (!p.removed.length && p.stops.every(s => s.quantity === s.previousOutstanding));
+}
+
+function invalidApproval(message: string): FreshnessResult {
+  return { status: "INVALID_PROPOSAL", recomputeRequired: true, reasons: [message], changes: [], advisory: [] };
 }
 
 /**
@@ -93,6 +132,15 @@ export function parseRedistributionProposalJson(raw: string): RedistributionProp
     );
   }
 
+  if (!obj.reasons.every(isNonEmptyString) ||
+      !obj.stops.every(s => s && isNonEmptyString(s.requestId) && isPositiveInt(s.quantity) &&
+        isPositiveInt(s.expectedRequestVersion) && Number.isSafeInteger(s.previousOutstanding) &&
+        Number.isSafeInteger(s.capacity) && typeof s.rationale === "string") ||
+      !obj.removed.every(r => r && isNonEmptyString(r.requestId) && isPositiveInt(r.version) &&
+        isPositiveInt(r.previousOutstanding) && typeof r.reason === "string") ||
+      ![obj.load, obj.shortage, obj.unplaced].every(n => Number.isSafeInteger(n) && Number(n) >= 0)) {
+    throw new Error("INVALID_PROPOSAL: malformed quantities, reasons or destinations.");
+  }
   if (obj.status === "READY") {
     const rb = obj.requestBody as Record<string, unknown> | undefined;
     if (
@@ -106,7 +154,11 @@ export function parseRedistributionProposalJson(raw: string): RedistributionProp
     }
   }
 
-  return obj as unknown as RedistributionProposal;
+  const proposal = obj as unknown as RedistributionProposal;
+  if (proposal.status === "READY" && !validApproval(proposal)) {
+    throw new Error("INVALID_PROPOSAL: the preview, versions and submission must agree. Recompute the plan.");
+  }
+  return proposal;
 }
 
 export function parseClaimRecommendationJson(raw: string): ClaimRecommendationResult {
@@ -130,7 +182,36 @@ export function parseClaimRecommendationJson(raw: string): ClaimRecommendationRe
   if (!Array.isArray(obj.perBundle) || !Array.isArray(obj.reasons)) {
     throw new Error("Claim recommendation JSON must include perBundle and reasons arrays.");
   }
-  return obj as unknown as ClaimRecommendationResult;
+  const result = obj as unknown as ClaimRecommendationResult;
+  if (!result.reasons.every(isNonEmptyString) ||
+      !Array.isArray(result.captured?.bundles) || !result.captured.bundles.every(isVersionPair) ||
+      !Array.isArray(result.captured?.requests) || !result.captured.requests.every(isVersionPair)) {
+    throw new Error("Missing claim recommendation versions or explanations.");
+  }
+  const bundles = new Map(result.captured.bundles);
+  const requests = new Map(result.captured.requests);
+  if (bundles.size !== result.captured.bundles.length || requests.size !== result.captured.requests.length ||
+      (result.status === "READY") !== (result.perBundle.length > 0)) {
+    throw new Error("Inconsistent claim recommendation status or versions.");
+  }
+  for (const entry of result.perBundle) {
+    if (!entry || !bundles.has(entry.bundleId) || !Array.isArray(entry.candidates) || !entry.candidates.length) {
+      throw new Error("Invalid bundle recommendation.");
+    }
+    for (const c of entry.candidates) {
+      if (!c || c.bundleId !== entry.bundleId || !requests.has(c.requestId) ||
+          !isPositiveInt(c.quantity) || !isPositiveInt(c.rank) || !isPositiveInt(c.openNeed) ||
+          c.quantity > c.openNeed || c.slack !== c.openNeed - c.quantity ||
+          !Array.isArray(c.rationale) || !c.rationale.every(isNonEmptyString) ||
+          c.expectedBundleVersion !== bundles.get(c.bundleId) ||
+          c.expectedRequestVersion !== requests.get(c.requestId) ||
+          c.body?.requestId !== c.requestId || c.body.expectedBundleVersion !== c.expectedBundleVersion ||
+          c.body.expectedRequestVersion !== c.expectedRequestVersion) {
+        throw new Error("Invalid claim candidate or mismatched version.");
+      }
+    }
+  }
+  return result;
 }
 
 /**
@@ -150,6 +231,9 @@ export function verifyProposalFreshnessAgainstBoard(
   proposal: RedistributionProposal,
   freshBoard: Board,
 ): FreshnessResult {
+  if (proposal.status === "READY" && !validApproval(proposal)) {
+    return invalidApproval("Incomplete or inconsistent proposal. Recompute before approval.");
+  }
   const changes: FreshnessChange[] = [];
   const [assignmentId, expectedAssignmentVersion] = proposal.captured.assignment;
   const [bundleId, expectedBundleVersion] = proposal.captured.bundle;
@@ -233,6 +317,25 @@ export function verifyProposalFreshnessAgainstBoard(
     };
   }
 
+  if (proposal.status === "READY" && currentAssignment && currentBundle) {
+    const outstanding = new Map(currentAssignment.stops
+      .filter(s => s.quantity > s.delivered).map(s => [s.requestId, s.quantity - s.delivered]));
+    const history = currentAssignment.stops.filter(s => s.delivered > 0).map(s => s.requestId);
+    const rows = [...proposal.stops, ...proposal.removed];
+    if (currentAssignment.bundleId !== currentBundle.id || currentAssignment.status !== "in_transit" ||
+        currentBundle.status !== "in_transit" ||
+        new Set([...history, ...proposal.stops.map(s => s.requestId)]).size > 30 ||
+        rows.some(s => (outstanding.get(s.requestId) ?? 0) !== s.previousOutstanding) ||
+        outstanding.size !== rows.filter(s => s.previousOutstanding > 0).length ||
+        proposal.stops.some(s => {
+          const req = freshBoard.requests.find(r => r.id === s.requestId);
+          return !req || req.item !== currentBundle.item || req.allocated < s.previousOutstanding ||
+            s.capacity !== Math.max(0, req.target - req.delivered - req.allocated + s.previousOutstanding);
+        })) {
+      return invalidApproval("Load, bundle or available capacity changed. Generate a new proposal.");
+    }
+  }
+
   return {
     status: "FRESH",
     recomputeRequired: false,
@@ -311,8 +414,8 @@ export function isProposalApprovable(
 ): boolean {
   if (!proposal) return false;
   if (proposal.status !== "READY") return false;
-  if (!proposal.requestBody || proposal.requestBody.stops.length === 0) return false;
-  if (proposal.shortage > 0 || proposal.unplaced > 0) return false;
+  if (!validApproval(proposal) || freshness?.intentFingerprint !== proposal.intentFingerprint ||
+      freshness.captured !== proposal.captured) return false;
   if (!freshness || freshness.status !== "FRESH" || freshness.recomputeRequired) return false;
   return true;
 }

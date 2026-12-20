@@ -73,6 +73,8 @@ export function RedistributionPage() {
   const canApprove =
     role === "coordinator" &&
     dataSourceMode === "live" &&
+    envelope?.source !== "rvvk_fixture" &&
+    proposal?.assignmentId === activeAssignment?.id &&
     !submitting &&
     !checkingFreshness &&
     isProposalApprovable(proposal, freshness);
@@ -92,7 +94,15 @@ export function RedistributionPage() {
     setFreshness(verifyProposalFreshnessAgainstBoard(fixture.proposal, board));
   }
 
+  function clearPreview() {
+    setEnvelope(null);
+    setFreshness(null);
+    setCommitSuccess(null);
+    setCommitError(null);
+  }
+
   function handleImportCliProposal() {
+    clearPreview();
     setParseError(null);
     setCommitError(null);
     setCommitSuccess(null);
@@ -112,6 +122,7 @@ export function RedistributionPage() {
 
   async function handleQueryLoopbackAdapter() {
     if (!activeAssignment) return;
+    clearPreview();
     setParseError(null);
     setCommitError(null);
     setCommitSuccess(null);
@@ -141,7 +152,7 @@ export function RedistributionPage() {
   }
 
   async function handleApproveAndCommit() {
-    if (!proposal || !proposal.requestBody || role !== "coordinator" || submitting) return;
+    if (!canApprove || !proposal?.requestBody) return;
     setSubmitting(true);
     setCommitError(null);
     setCommitSuccess(null);
@@ -152,7 +163,7 @@ export function RedistributionPage() {
       const checked = verifyProposalFreshnessAgainstBoard(proposal, freshBoard);
       setFreshness(checked);
 
-      if (checked.status !== "FRESH" || checked.recomputeRequired) {
+      if (!isProposalApprovable(proposal, checked)) {
         setCommitError(
           new Error(
             `Stale snapshot detected before approval: ${checked.reasons.join("; ")}. Recompute proposal and obtain renewed coordinator approval.`,
@@ -233,7 +244,7 @@ export function RedistributionPage() {
               className="wr-select"
               style={{ width: "auto", minWidth: 240 }}
               value={activeAssignment?.id ?? ""}
-              onChange={(e) => setSelectedAssignmentId(e.target.value)}
+              onChange={(e) => { clearPreview(); setSelectedAssignmentId(e.target.value); }}
             >
               {inTransitAssignments.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -315,7 +326,7 @@ export function RedistributionPage() {
               className="wr-textarea"
               placeholder='{"assignmentId":"...","status":"READY","requestBody":{...},"captured":{...}}'
               value={cliJsonInput}
-              onChange={(e) => setCliJsonInput(e.target.value)}
+              onChange={(e) => { clearPreview(); setCliJsonInput(e.target.value); }}
             />
           </div>
 
@@ -448,6 +459,9 @@ export function RedistributionPage() {
             </div>
           )}
 
+          {freshness?.status === "INVALID_PROPOSAL" && (
+            <div role="alert" className="wr-banner wr-banner-warn">{freshness.reasons.join(" ")}</div>
+          )}
           {freshness && freshness.status === "STALE_SNAPSHOT" && (
             <div className="wr-banner wr-banner-warn" role="alert">
               <div>

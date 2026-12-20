@@ -131,6 +131,7 @@ export function AssignmentsPage() {
   }
 
   function handleImportClaimCli() {
+    setClaimRec(null);
     setCliError(null);
     try {
       const parsed = parseClaimRecommendationJson(cliJsonDraft);
