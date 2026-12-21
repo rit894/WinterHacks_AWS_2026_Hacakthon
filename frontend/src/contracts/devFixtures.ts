@@ -285,6 +285,7 @@ export const RVVK_PROPOSAL_FIXTURES: Readonly<Record<string, { label: string; de
       ],
       requestBody: {
         expectedVersion: 3,
+        removedVersions: { "A-blanket": 3 },
         stops: [{ expectedRequestVersion: 1, quantity: 50, requestId: "B-blanket" }],
       },
       shortage: 0,

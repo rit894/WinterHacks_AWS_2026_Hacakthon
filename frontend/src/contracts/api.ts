@@ -119,6 +119,7 @@ export interface ReallocateStopInput {
 }
 
 export interface ReallocateInput {
+  readonly removedVersions?: Readonly<Record<string, number>>;
   readonly expectedVersion: number;
   readonly stops: readonly ReallocateStopInput[];
 }

@@ -1,3 +1,5 @@
+import { Guide } from "../../app/Guide";
+import { publicDemo } from "../../app/walkthrough";
 import { useState } from "react";
 import { NavLink, Outlet, Link } from "react-router-dom";
 import {
@@ -85,7 +87,7 @@ export function MissionControlShell() {
 
   return (
     <div className="wr-shell">
-      <a className="skip-link" href="#main-content">
+      <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); document.getElementById("main-content")?.focus(); }}>
         Skip to operational workspace
       </a>
 
@@ -148,11 +150,10 @@ export function MissionControlShell() {
         <div className="wr-sidebar-footer">
           <div style={{ display: "flex", alignItems: "center", gap: 6, color: "var(--wr-snow)" }}>
             <ShieldCheck size={14} style={{ color: "var(--wr-ice-cyan)" }} aria-hidden="true" />
-            <span>{session.mode === "local" ? "LOCAL DEMO MODE" : "SIGNED-IN MODE"}</span>
+            <span>{publicDemo ? "BROWSER SIMULATION" : session.mode === "local" ? "LOCAL DEMO MODE" : "SIGNED-IN MODE"}</span>
           </div>
           <p style={{ margin: 0, lineHeight: 1.5 }}>
-            Permissions are enforced by the server. Switching users clears saved screen data
-            immediately.
+            {"Choose a role to see its workspace."}
           </p>
           <p style={{ margin: 0, fontStyle: "italic", color: "#cbd5e1" }}>
             Every blanket. Every mile. Every life matters.
@@ -231,7 +232,7 @@ export function MissionControlShell() {
               </form>
             )}
 
-            <select
+            {!publicDemo && <> <select
               aria-label="Data source mode"
               className="wr-select"
               style={{ width: "auto" }}
@@ -258,12 +259,12 @@ export function MissionControlShell() {
                 aria-hidden="true"
               />
               Refresh
-            </button>
+            </button> </>}
           </div>
         </header>
 
-        <main id="main-content" className="wr-content">
-          <FixtureModeBanner />
+        <main id="main-content" tabIndex={-1} className="wr-content">
+          {publicDemo ? <Guide /> : <FixtureModeBanner />}
           <UncertainAttemptsBar />
           <Outlet />
         </main>

@@ -35,9 +35,9 @@ function InventoryBreakdownRow({ summary }: { summary: InventorySummary }) {
   return (
     <div style={{ display: "grid", gap: 10 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <h3 style={{ margin: 0, fontSize: 15, textTransform: "capitalize" }}>
+        <h2 style={{ margin: 0, fontSize: 15, textTransform: "capitalize" }}>
           {summary.item}s
-        </h3>
+        </h2>
         <span className="mono" style={{ fontSize: 12, color: "var(--wr-muted)" }}>
           Conserved total: {total}
         </span>
@@ -415,7 +415,7 @@ export function OverviewPage() {
             No requests returned for the current identity.
           </p>
         ) : (
-          <div className="wr-table-wrap">
+          <div className="wr-table-wrap" tabIndex={0}>
             <table className="wr-table">
               <thead>
                 <tr>

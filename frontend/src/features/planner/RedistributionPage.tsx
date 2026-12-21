@@ -621,7 +621,7 @@ export function RedistributionPage() {
           </div>
 
           {/* Allocation Table & Explanations */}
-          <div className="wr-table-wrap">
+          <div className="wr-table-wrap" tabIndex={0}>
             <table className="wr-table">
               <thead>
                 <tr>

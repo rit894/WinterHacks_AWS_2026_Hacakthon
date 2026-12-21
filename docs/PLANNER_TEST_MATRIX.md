@@ -221,7 +221,7 @@ Backend suites that already exist on `rith` (race tests, HTTP claim races) are *
 | C03 | P0 | reallocation vs receipt: manager receives before commit | backend 409 (assignment version changed) |
 | C04 | P0 | another assignment consumes capacity in B between plan and commit | backend 409 (version) or `Shortage` 409; no partial write |
 | C05 | P0 | `expectedRequestVersion` of a new destination changed | 409; state unchanged |
-| C06 | P0 | removed destination A changed to v4 before the backend read | **documents the gap**: backend commits if still arithmetically valid; test records actual behaviour, planner `check_freshness` before approval would have flagged it. Expected result written by observation, not assumed |
+| C06 | P0 | Removed destination changes after approval | HTTP 409 with no inventory changes. See also `test_removed_request_version` for drift with an unchanged assignment. |
 | C07 | P0 | assignment version changed | 409 |
 | C08 | P0 | two coordinators approve different plans for the same assignment | one 200, one 409; final state equals exactly one plan; inventory conserved |
 | C09 | P0 | any stale result | UI requires renewed explicit approval (MNSS browser test; planner side asserts STALE) |

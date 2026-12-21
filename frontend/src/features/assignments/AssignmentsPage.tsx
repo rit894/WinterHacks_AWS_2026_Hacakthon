@@ -387,7 +387,7 @@ export function AssignmentsPage() {
                     </span>
                   </div>
 
-                  <div className="wr-table-wrap">
+                  <div className="wr-table-wrap" tabIndex={0}>
                     <table className="wr-table">
                       <thead>
                         <tr>

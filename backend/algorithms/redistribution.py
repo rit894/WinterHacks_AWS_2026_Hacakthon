@@ -378,6 +378,8 @@ def propose_redistribution(
                 for s in stops
             ],
         }
+        if removed:
+            body["removedVersions"] = {r.requestId: r.version for r in removed}
         intent_fp = compute_fingerprint({"assignmentId": assignment_id, "body": body})
 
     return RedistributionProposal(
@@ -646,6 +648,7 @@ def materialize_reallocate_body(proposal: RedistributionProposal) -> dict[str, o
 def _body(proposal: RedistributionProposal) -> dict[str, object]:
     assert proposal.captured.assignment is not None
     return {
+        **({"removedVersions": {r.requestId: r.version for r in proposal.removed}} if proposal.removed else {}),
         "expectedVersion": proposal.captured.assignment[1],
         "stops": [
             {

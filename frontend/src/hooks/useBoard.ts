@@ -1,3 +1,4 @@
+import { publicDemo, sampleBoard, useStep } from "../app/walkthrough";
 import { useQuery } from "@tanstack/react-query";
 import type { Board } from "../contracts/api.ts";
 import {
@@ -71,13 +72,19 @@ function scopeFixtureForSession(
 export function useBoard() {
   const { session, identityKey, role, dataSourceMode } = useSession();
 
+  const step = useStep();
   const query = useQuery<Board>({
-    queryKey: ["board", identityKey, dataSourceMode],
+    queryKey: ["board", identityKey, dataSourceMode, step],
+    // Render the simulated step and its dashboard totals in the same paint.
+    initialData: publicDemo ? () => scopeFixtureForSession(
+      sampleBoard(step), role, session.localIdentity.subject, session.localIdentity.shelterIds,
+    ) : undefined,
+    staleTime: publicDemo ? Infinity : 0,
     queryFn: ({ signal }) => {
       if (dataSourceMode === "seed_fixture") {
         return Promise.resolve(
           scopeFixtureForSession(
-            RITH_SEED_BOARD_FIXTURE,
+            publicDemo ? sampleBoard(step) : RITH_SEED_BOARD_FIXTURE,
             role,
             session.localIdentity.subject,
             session.localIdentity.shelterIds,

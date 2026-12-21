@@ -55,7 +55,7 @@ function validApproval(p: RedistributionProposal): boolean {
       p.shortage !== 0 || p.unplaced !== 0 || !isNonEmptyString(p.intentFingerprint) ||
       !isNonEmptyString(p.inputFingerprint) || !isVersionPair(cap.assignment) ||
       !isVersionPair(cap.bundle) || cap.assignment[0] !== p.assignmentId ||
-      body.expectedVersion !== cap.assignment[1] || Object.keys(body).length !== 2 ||
+      body.expectedVersion !== cap.assignment[1] || Object.keys(body).length !== (p.removed.length ? 3 : 2) ||
       !Array.isArray(body.stops) || !p.stops.length || body.stops.length !== p.stops.length ||
       !p.reasons.every(isNonEmptyString) || !cap.requests.every(isVersionPair)) return false;
 
@@ -76,6 +76,10 @@ function validApproval(p: RedistributionProposal): boolean {
         !Number.isSafeInteger(stop.previousOutstanding) || stop.previousOutstanding < 0 ||
         stop.retained !== (stop.previousOutstanding > 0) || !isNonEmptyString(stop.rationale)) return false;
   }
+  const removed = body.removedVersions;
+  if (p.removed.length ? (!removed || typeof removed !== "object" || Array.isArray(removed) ||
+      Object.keys(removed).length !== p.removed.length ||
+      p.removed.some(r => removed[r.requestId] !== r.version)) : removed !== undefined) return false;
   return p.removed.every((r) => isPositiveInt(r.previousOutstanding) &&
       r.version === versions.get(r.requestId) && isNonEmptyString(r.reason)) &&
     p.stops.reduce((n, s) => n + s.quantity, 0) === p.load &&
@@ -222,10 +226,7 @@ export function parseClaimRecommendationJson(raw: string): ClaimRecommendationRe
  * - captured.bundle [id, version]
  * - EVERY captured.requests [requestId, version] — including removed destinations!
  *
- * Known limitation (Master Brief §16 & RVVK PLANNER_CONTRACT.md §12):
- * Because `POST /assignments/{id}/reallocate` does not accept expected versions for
- * omitted/removed stops, a narrow race window remains between this client-side check
- * and the backend DynamoDB commit. This advisory is always surfaced to the coordinator.
+ * Removed request versions also travel in the committed payload.
  */
 export function verifyProposalFreshnessAgainstBoard(
   proposal: RedistributionProposal,
@@ -300,7 +301,7 @@ export function verifyProposalFreshnessAgainstBoard(
   const advisory: string[] = [];
   if (proposal.removed.length > 0) {
     advisory.push(
-      `Removed destination(s) (${proposal.removed.map((r) => r.requestId).join(", ")}) were verified against this fresh board, but POST /assignments/{id}/reallocate does not send removed-request versions; a small race window remains before backend commit.`,
+      `Removed destination(s) (${proposal.removed.map((r) => r.requestId).join(", ")}) were verified against this fresh board, and their versions will be checked on commit.`,
     );
   }
 

@@ -532,7 +532,7 @@ export function SheltersPage() {
             active board.
           </p>
         ) : (
-          <div className="wr-table-wrap">
+          <div className="wr-table-wrap" tabIndex={0}>
             <table className="wr-table">
               <thead>
                 <tr>

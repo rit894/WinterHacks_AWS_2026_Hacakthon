@@ -159,7 +159,7 @@ def test_a16_existing_commitment_updated_once(demo):
     assert (link_after["quantity"], link_after["version"]) == (20, 2)
     # Removing A completely deletes the ACTIVE link.
     call(demo, B, "/requests/B-blanket", dict(target=50, expectedVersion=2))
-    call(demo, COORD, path + "/reallocate", plan(3, stop("B", 50, 3)))
+    call(demo, COORD, path + "/reallocate", dict(plan(3, stop("B", 50, 3)), removedVersions={"A-blanket": 3}))
     assert demo.get("REQUEST#A-blanket", "ACTIVE#" + aid) is None
 
 
@@ -264,7 +264,7 @@ def test_rc06_non_outstanding_stop_checked_before_destinations(demo):
     aid = path.split("/")[-1]
     call(demo, A, path + "/receive", receive(2, 12, "A-blanket"))
     call(demo, B, "/requests/B-blanket", dict(target=40, expectedVersion=1))
-    call(demo, COORD, path + "/reallocate", plan(3, stop("B", 38, 2)))
+    call(demo, COORD, path + "/reallocate", dict(plan(3, stop("B", 38, 2)), removedVersions={"A-blanket": 3}))
     # A-blanket stop is historical (remaining=0). Calling delivery.receive directly as foreign user B must hit
     # the early remaining-stop Conflict guard before reaching the shelterId Forbidden check.
     foreign = demo.get("USER#" + B)

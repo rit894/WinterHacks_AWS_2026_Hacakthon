@@ -35,7 +35,7 @@ Where this document says "backend does X", X was read in the code above at `073e
 | F6 | `PATCH /requests` flags `needsReview` only when `target < allocated + delivered` (`requests.py`). A reduction that stays covered raises no flag. | Planner must also work on an `in_transit` assignment with `needsReview=false`. | Fact (brief already allows this) |
 | F7 | `receive` and `pickup` are blocked while `needsReview` is not `false`. | Redistribution must happen before further receipts on a flagged assignment. | Fact |
 | F8 | Backend recomputes shortage and refuses with `Shortage` → HTTP 409 `conflict` "Plan exceeds capacity by N units"; limits → HTTP 409 `capacity`. | Planner must not rely on this; it must never produce a plan the backend would call a shortage. | Fact |
-| F9 | The removed-destination version gap is already listed in `PROGRESS.md` ("Open Contract Items") as awaiting a decision. | See §7. | Rith + MNSS + RVVK |
+| F9 | Removed stops carry their original versions. | See section 7. | Rith + MNSS + RVVK |
 | F10 | `GET /board` consistency (single snapshot vs several reads) was not verified. | Determines whether a mismatch can be a torn read. See §3.4. | Rith |
 
 ---
@@ -406,21 +406,11 @@ Both are PLANNED shapes, not API responses. The shortage plan has no materialise
 
 ---
 
-## 7. Stale-plan hazard and the removed-destination gap
+## 7. Version checks for removed stops
 
-**What the backend does (read in `delivery.py`).** It reads, in one strongly consistent step, the bundle, every request in `old ∪ new`, and every commitment link; it compares `expectedRequestVersion` **only for the stops you submit**; and it guards every affected row in the transaction (`db.guard`). A request changed between that read and the commit makes the transaction fail → 409.
+When a plan drops outstanding stops, send exactly their request IDs and original snapshot versions in `removedVersions`. Omit the field otherwise. The server rejects incomplete coverage with 400 and version drift with 409. Refresh the board and obtain fresh approval after a conflict.
 
-**The gap.** The body has **no version for removed old destinations**. Suppose the planner removed A on the basis of A's version 3. If A changes to version 4 *before the backend's read*, the backend reads v4, has nothing to compare against, and recomputes A's capacity from v4. If the plan is still arithmetically valid it commits — even though the coordinator approved it looking at A's v3. The coordinator saw different data from what was committed. The backend remains **safe** (no over-allocation, no loss); the gap is that approval can be of stale information. A client check **narrows** this window, it cannot close it.
-
-**Planned mitigation without any contract change:**
-
-1. Keep `CapturedVersions` for assignment, bundle, **old destinations (including removed)**, new destinations, and every considered candidate.
-2. Immediately before showing the approve button, and again at click, fetch a fresh coordinator board and call `check_freshness`.
-3. Any version difference in the **involved set** (assignment, bundle, old stops' requests, proposed stops' requests) → `STALE_SNAPSHOT`; recompute and require a fresh explicit approval. Differences only in *considered* candidates → `advisory` (plan still valid; offer "recompute").
-4. Never present a stale plan as approved; never auto-submit.
-5. Raise the gap with Rith. Request a **reviewed** decision on an optional additive field (for example `removedVersions` on `Reallocate`) if a stronger guarantee is wanted. RVVK does not edit `openapi.yaml`.
-
-**Residual race.** Between the last client check and the backend read there is still a window. State this honestly in the UI copy and the demo.
+For example, a plan dropping A at version 3 includes `"removedVersions": {"A-blanket": 3}`. Delivered-only historical stops are excluded. Before submission, verify freshness for the assignment, bundle, and all involved requests. The backend compares the supplied versions with strong reads and conditions the transaction on those records. Changes during either interval invalidate the plan. Retry uncertain outcomes with the same body and idempotency key.
 
 ---
 
@@ -530,7 +520,7 @@ All subcommands emit canonical JSON containing `status`, `reasons`, `stops`, `sh
 
 ## 12. Known limitations
 
-- **Removed-destination freshness window:** removed-destination versions are retained in the planner snapshot and re-checked just before submission via `check_freshness`, but a small race window remains between that check and the backend commit. The backend's transactional guards remain the real protection and cannot detect every change since the planner snapshot. Rith agreed to consider a contract extension only if needed after integration.
+When a plan drops outstanding stops, send exactly their request IDs and original snapshot versions in `removedVersions`. Omit the field otherwise. The server rejects incomplete coverage with 400 and version drift with 409. Refresh the board and obtain fresh approval after a conflict.
 - After both preferred orders fail, the planner checks exact feasibility under both 30-key limits. This does not optimise travel distance.
 - **PR02 oracle scope:** the `itertools.product` oracle covers one shelter, at most 4 requests, and small capacities, and does not exercise backend destination limits.
 - **Environment:** all results are against `rith@073e955` on a local backend with DynamoDB Local on macOS; no AWS deployment was tested.

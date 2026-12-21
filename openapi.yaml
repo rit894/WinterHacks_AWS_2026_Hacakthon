@@ -1330,6 +1330,13 @@
             "type": "integer",
             "minimum": 1
           },
+          "removedVersions": {
+            "type": "object",
+            "description": "Required exactly when outstanding destinations are removed. Map each omitted request ID to its planner snapshot version.",
+            "minProperties": 1,
+            "maxProperties": 30,
+            "additionalProperties": {"type": "integer", "minimum": 1}
+          },
           "stops": {
             "type": "array",
             "items": {

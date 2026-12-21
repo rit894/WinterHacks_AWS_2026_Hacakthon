@@ -253,6 +253,7 @@ class Ledger:
                     for s in body["stops"]
                 ],
             )
+            new_body = plan_body(self, self.assignments[resource], new_body["expectedVersion"], new_body["stops"])
         else:
             new_body = dict(body, expectedVersion=self.assignments[resource]["version"])
         return (actor, op[1], new_body, key)
@@ -348,6 +349,8 @@ class Ledger:
         elif a["status"] != "in_transit":
             return 409
         elif verb == "reallocate":
+            if any(self.requests[r]["version"] != v for r, v in body.get("removedVersions", {}).items()):
+                return 409
             stops = body["stops"]
             proposed = {s["requestId"]: s["quantity"] for s in stops}
             if len(proposed) != len(stops) or any(s["quantity"] <= 0 for s in stops):
@@ -532,6 +535,15 @@ def _split_proposal(model, rng, a, *, prefer_feasible=True, force_other_only=Fal
     ]
 
 
+def plan_body(model, a, version, stops):
+    old = {s["requestId"] for s in a["stops"] if s["quantity"] > s["delivered"]}
+    removed = old - {s["requestId"] for s in stops}
+    body = dict(expectedVersion=version, stops=stops)
+    if removed:
+        body["removedVersions"] = {rid: model.requests[rid]["version"] for rid in removed}
+    return body
+
+
 def choose(model, rng, key):
     requests = model.requests
     if model.saved and rng.random() < .1:
@@ -568,7 +580,7 @@ def choose(model, rng, key):
         return actor, path + ("/cancel" if cancel else "/pickup"), dict(expectedVersion=version), key
     if rng.random() < (.80 if a["needsReview"] else .35):
         proposal = _split_proposal(model, rng, a, prefer_feasible=rng.random() < .75)
-        return COORD, path + "/reallocate", dict(expectedVersion=version, stops=proposal), key
+        return COORD, path + "/reallocate", plan_body(model, a, version, proposal), key
     stop = rng.choice([s for s in a["stops"] if s["delivered"] < s["quantity"]])
     rid = stop["requestId"]
     actor = MANAGERS[requests[rid]["shelterId"]]
@@ -714,7 +726,7 @@ def choose_pair(model, rng, step_idx, pair_counts):
                                | {s["requestId"] for s in proposal})
         target_rid = rng.choice(affected_rids)
         op0 = make_change(requests[target_rid], k0, force_review=rng.choice([True, False]))
-        op1 = (COORD, path + "/reallocate", dict(expectedVersion=a["version"], stops=proposal), k1)
+        op1 = (COORD, path + "/reallocate", plan_body(model, a, a["version"], proposal), k1)
         return pair_type, [op0, op1]
 
     if pair_type == "receive_vs_receive":
@@ -728,13 +740,13 @@ def choose_pair(model, rng, step_idx, pair_counts):
     if pair_type == "reallocate_vs_reallocate":
         p0 = _split_proposal(model, rng, a, prefer_feasible=True)
         p1 = _split_proposal(model, rng, a, prefer_feasible=True)
-        op0 = (COORD, path + "/reallocate", dict(expectedVersion=a["version"], stops=p0), k0)
-        op1 = (COORD, path + "/reallocate", dict(expectedVersion=a["version"], stops=p1), k1)
+        op0 = (COORD, path + "/reallocate", plan_body(model, a, a["version"], p0), k0)
+        op1 = (COORD, path + "/reallocate", plan_body(model, a, a["version"], p1), k1)
         return pair_type, [op0, op1]
 
     assert pair_type == "reallocate_vs_receive"
     proposal = _split_proposal(model, rng, a, prefer_feasible=True, force_other_only=rng.random() < .3)
-    op0 = (COORD, path + "/reallocate", dict(expectedVersion=a["version"], stops=proposal), k0)
+    op0 = (COORD, path + "/reallocate", plan_body(model, a, a["version"], proposal), k0)
     op1 = (MANAGERS[requests[rid]["shelterId"]], path + "/receive",
            dict(expectedVersion=a["version"], requestId=rid, quantity=rng.randint(1, left)), k1)
     return pair_type, [op0, op1]

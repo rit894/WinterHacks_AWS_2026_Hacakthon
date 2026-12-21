@@ -17,7 +17,7 @@ WarmRoute brings the React dashboard, Python planner and transaction backend tog
 
 - All data and identities are fictional. Only use on a trusted computer with inbound network access blocked. Never expose the demo to the internet.
 - Local transactions and injected faults exercise the guards. Real cloud concurrency, native AWS transaction conflicts, token verification and IAM enforcement remain unverified.
-- A preview does not reserve stock. Removed requests have a short gap between the planner snapshot and the backend's strong read. The frozen payload carries versions for proposed destinations only.
+- A preview does not reserve stock. When a plan drops outstanding stops, send exactly their request IDs and original snapshot versions in `removedVersions`. Omit the field otherwise. The server rejects incomplete coverage with 400 and version drift with 409. Refresh the board and obtain fresh approval after a conflict.
 - Visual route diagrams are schematic. No real-world travel time, weather data, GPU frame rate or measured social impact is claimed.
 
 ## Submission checklist for the team

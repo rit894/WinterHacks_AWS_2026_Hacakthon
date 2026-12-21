@@ -91,7 +91,7 @@ export function InventoryPage() {
       <section className="wr-panel" aria-label="Item conservation table">
         <p className="wr-eyebrow">Authoritative Conservation by Item</p>
         <h2 style={{ margin: "4px 0 12px", fontSize: 18 }}>Inventory Totals</h2>
-        <div className="wr-table-wrap">
+        <div className="wr-table-wrap" tabIndex={0}>
           <table className="wr-table">
             <thead>
               <tr>
@@ -213,7 +213,9 @@ export function InventoryPage() {
           )}
           {dataSourceMode !== "live" && (
             <p style={{ margin: "10px 0 0", fontSize: 12, color: "var(--wr-warning)" }}>
-              Switch to Live Data in the top bar to submit real donations.
+              {import.meta.env.VITE_USE_HASH_ROUTER === "1"
+                ? "This walkthrough uses fictional stock. Run WarmRoute locally to register donations."
+                : "Switch to Live Data in the top bar to submit real donations."}
             </p>
           )}
         </section>
@@ -239,7 +241,7 @@ export function InventoryPage() {
               : "No bundles returned for this scope."}
           </p>
         ) : (
-          <div className="wr-table-wrap">
+          <div className="wr-table-wrap" tabIndex={0}>
             <table className="wr-table">
               <thead>
                 <tr>

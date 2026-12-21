@@ -55,6 +55,8 @@ def test_removed_request_version(demo):
     path = transit(demo)
     call(demo, "demo-manager-B", "/requests/B-blanket", dict(VERSION, target=50))
     body = plan(2, stop("B", 50, 2))
+    call(demo, COORD, path + "/reallocate", body, status=400)
+    body["removedVersions"] = {"A-blanket": 2}
     actions, _ = delivery.reallocate(demo, demo.get("USER#" + COORD), path.split("/")[-1], body)
     old = demo.get("REQUEST#A-blanket")
     demo.transact([db.put(revised(old, 2, target=55), old)])
@@ -62,6 +64,9 @@ def test_removed_request_version(demo):
     with pytest.raises(db.Conflict):
         demo.transact(actions)
     assert snapshot(demo) == before
+    call(demo, COORD, path + "/reallocate", body, status=409)
+    assert snapshot(demo) == before
+    body["removedVersions"]["A-blanket"] = 3
     result = call(demo, COORD, path + "/reallocate", body)
     assert result["stops"] == [dict(requestId="B-blanket", quantity=50, delivered=0)]
     assert demo.get("REQUEST#A-blanket")["allocated"] == 0

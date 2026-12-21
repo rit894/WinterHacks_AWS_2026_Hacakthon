@@ -36,7 +36,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     productionRoleHint: "coordinator",
   }));
 
-  const [dataSourceMode, setDataSourceMode] = useState<DataSourceMode>("live");
+  const defaultDataSource: DataSourceMode = import.meta.env.VITE_USE_HASH_ROUTER === "1" ? "seed_fixture" :
+    import.meta.env.VITE_DEFAULT_DATA_SOURCE === "seed_fixture" ||
+    import.meta.env.VITE_DEFAULT_DATA_SOURCE === "review_fixture"
+      ? import.meta.env.VITE_DEFAULT_DATA_SOURCE
+      : "live";
+  const [dataSourceMode, setDataSourceMode] = useState<DataSourceMode>(defaultDataSource);
   const [attempts, setAttempts] = useState<readonly IdempotentAttempt[]>([]);
   const [receiptHistory, setReceiptHistory] = useState<readonly ReceiptLogEntry[]>([]);
   const [announcement, setAnnouncement] = useState<string>("");
@@ -131,7 +136,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         }
         announce(
           isUncertain
-            ? `${params.label}: outcome uncertain. Preserve key ${attempt.idempotencyKey} and retry safely.`
+            ? `${params.label}: connection interrupted. Saved retry key ${attempt.idempotencyKey} so you can retry safely.`
             : `${params.label} rejected: ${failed.lastError ?? "error"}`,
         );
         throw err;
@@ -167,7 +172,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         const succeeded = markAttemptOutcome(retried, "succeeded", { status: 200 });
         setAttempts((prev) => prev.map((a) => (a.id === attemptId ? succeeded : a)));
         await queryClient.invalidateQueries({ queryKey: ["board"] });
-        announce(`Retry succeeded using preserved Idempotency-Key ${retried.idempotencyKey}.`);
+        announce(`Retry succeeded using saved duplicate-protection key ${retried.idempotencyKey}.`);
       } catch (err) {
         const apiErr = err instanceof ApiError ? err : null;
         const isUncertain = apiErr ? apiErr.isUncertainOutcome : true;

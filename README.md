@@ -4,6 +4,23 @@ Two volunteers see the same 50 blankets on a campus donation board. Who collects
 
 **Runs locally with AWS tooling. No AWS deployment.** The React dashboard, RVVK planner and all nine backend routes run together on one Windows machine. Start with the [recording guide](docs/DEMO.md) or [team handoff](docs/INTEGRATION.md).
 
+[Try the guided browser demo](https://rit894.github.io/WinterHacks_AWS_2026_Hacakthon/#/app). Follow the eight steps to split a delivery, replay the last receipt and reset. GitHub Pages simulates these outcomes with fictional data in memory. Use the local setup below to exercise the actual API and database.
+
+### Check the public build locally
+
+From `frontend` after installing dependencies, run these commands in a new PowerShell session. Close that session before starting the local API demo so its settings stay separate.
+
+```powershell
+$env:VITE_BASE_PATH = '/WinterHacks_AWS_2026_Hacakthon/'
+$env:VITE_USE_HASH_ROUTER = '1'
+$env:VITE_DEFAULT_DATA_SOURCE = 'seed_fixture'
+$env:BROWSER_CHANNEL = 'msedge'
+npm run build
+node check-pages.mjs
+```
+
+The check serves the compiled site on localhost, scans the initial dashboard with axe, and checks keyboard navigation, reload, all eight steps and reset at two viewport widths. It requires Edge or a compatible installed Playwright browser. Publishing uses the `gh-pages` branch.
+
 ## Two transaction challenges
 
 1. **Competing pickups.** Two volunteers can read the same available bundle. A conditional DynamoDB transaction reserves the whole bundle, allocates demand and creates one assignment. In the demo one caller gets HTTP 200 and the other gets 409 and refreshes.
@@ -126,4 +143,4 @@ See [release verification](docs/RELEASE.md) for integrated results. Step 3 at `b
 - `local/` contains the adapter, client and Windows runtime. `scripts/` handles setup, seed, start, stop and replayable demonstrations. `examples/` contains fictional fixtures.
 - [Progress](PROGRESS.md) tracks evidence and decisions. See [Rith's files](Rithvik.md), [R5](docs/R5_REVIEW.md), [R6](docs/R6_REVIEW.md), [local scope](docs/R3_PLAN.md), [deviations](docs/DEVIATIONS.md) and [submission draft](docs/WRITEUP.md).
 
-The demo resets on shutdown and targets small workloads (80 board records, 30 affected assignments or destinations). Distance, weather and map routing remain optional future work. The planner checks removed destinations before approval. A change between preview validation and the server read can escape that comparison because the current write contract omits removed versions.
+The demo resets on shutdown and targets small workloads (80 board records, 30 affected assignments or destinations). Distance, weather and map routing remain optional future work. When a plan drops outstanding stops, send exactly their request IDs and original snapshot versions in `removedVersions`. Omit the field otherwise. The server rejects incomplete coverage with 400 and version drift with 409. Refresh the board and obtain fresh approval after a conflict.

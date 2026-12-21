@@ -51,7 +51,7 @@ def test_lifecycle(demo):
 def test_failed_plan_and_history(demo):
     path = transit(demo)
     route = path + "/reallocate"
-    err = call(demo, COORD, route, plan(2, stop("B", 50)), status=409)
+    err = call(demo, COORD, route, dict(plan(2, stop("B", 50)), removedVersions={"A-blanket": 2}), status=409)
     assert err == {"code": "conflict", "message": "Plan exceeds capacity by 20 units. Refresh and revise."}
     assert not demo.get("ASSIGNMENT#" + path.split("/")[-1])["needsReview"]
     jacket = call(demo, A, "/requests", dict(shelterId="A", item="jacket", target=70, urgency="high"))
@@ -75,7 +75,7 @@ def test_destination_bounds(demo):
     call(demo, COORD, route, plan(2, *extras, stop("A", 20, 2)), status=409)
     call(demo, A, path + "/receive", receive(2, 1))
     call(demo, B, "/requests/B-blanket", dict(target=49, expectedVersion=1))
-    call(demo, COORD, route, plan(3, stop("B", 49, 2)))
+    call(demo, COORD, route, dict(plan(3, stop("B", 49, 2)), removedVersions={"A-blanket": 3}))
     # 30 active destinations, plus one delivered-only historical stop.
     error = call(demo, COORD, route, plan(4, *extras[:29], stop("B", 20, 3)), status=409)
     assert error["code"] == "capacity"

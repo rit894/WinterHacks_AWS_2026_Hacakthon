@@ -156,7 +156,7 @@ Automated scan of `docs/PLANNER_TEST_MATRIX.md` IDs against `backend/tests/test_
 
 - I04 passed on Moto. `test_planner_retry.py` injects transaction conflicts through the backend retry budget, checks 503 and unchanged board, then retries and replays the identical claim once each. Run with the backend store fixture in a combined checkout using `python -m pytest -q backend/tests/test_planner_retry.py`. Standalone RVVK skips this backend-dependent test.
 - I08 passed. `python -m pytest -q backend/tests/test_planner_safety.py` exercises all three CLI commands in clean subprocesses with an empty home, no AWS environment and a Python socket audit guard. It also tests malformed and incomplete approvals.
-- C09 and I07 require MNSS browser verification. The removed-destination race window remains as described in the contract.
+- C09 and I07 require MNSS browser verification. The contract has since changed. See section 7 of PLANNER_CONTRACT.md.
 
 ### Strict verification update — 20 December 2026
 

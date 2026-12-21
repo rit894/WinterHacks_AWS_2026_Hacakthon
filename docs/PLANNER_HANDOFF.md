@@ -16,7 +16,7 @@ Use the CLI with a current coordinator board exported as UTF-8, with or without 
 | Q2 | How does RVVK receive Rith's code: a separate **worktree** of that ref, or a branch Rith creates? (No merge/cherry-pick into `RVVK` without approval.) | Rith | read-only worktree |
 | Q3 | Is `GET /board` one consistent snapshot (single read/transaction) or several reads? | Rith | not assumed; validation flags mismatches as `retryable` |
 | Q4 | Confirm the bounds seen in code: `|old∪new| ≤ 30`, `|history∪new| ≤ 30`, assignment stops ≤ 30, board ≤ 80 records, affected groups ≤ 30. Any others (transaction size)? | Rith | those five, as parameters |
-| Q5 | Removed-destination versions: will you accept an **optional additive** field on `Reallocate` (for example `removedVersions`), or keep the current contract and rely on the client freshness check? | Rith + MNSS + RVVK | keep contract; client check only (narrower guarantee, stated in the UI) |
+| Q5 | Version checks on removed stops | Backend and both clients | Resolved with `removedVersions` |
 | Q6 | Planner transport: Option A (loopback preview adapter in `local/`), B (CLI), C (TS port) or D (backend route)? | Rith + MNSS | Option A, **not** built until approved |
 | Q7 | Where may planner fixtures live: `backend/tests/fixtures/planner/`? May `backend/algorithms/` and `backend/tests/test_algorithms.py` be added on `RVVK`? | Rith | yes pending reply |
 | Q8 | Coordinates on `Place` (listed in `PROGRESS.md` as an undecided additive gap): approve, or keep a separate ID-keyed fixture? | all three | separate fixture, P1 only |
@@ -144,7 +144,7 @@ How each part contributes: the **backend transaction** solves the simultaneous c
 
 ## 10. Known limitations
 
-- **Removed-destination freshness window:** removed-destination versions are retained in the planner snapshot and re-checked just before submission via `check_freshness`, but a small race window remains between that check and the backend commit. The backend's transactional guards remain the real protection and cannot detect every change since the planner snapshot. Rith agreed to consider a contract extension only if needed after integration.
+- When a plan drops outstanding stops, send exactly their request IDs and original snapshot versions in `removedVersions`. Omit the field otherwise. The server rejects incomplete coverage with 400 and version drift with 409. Refresh the board and obtain fresh approval after a conflict.
 - After both preferred orders fail, the planner checks exact feasibility under both 30-key limits. This does not optimise travel distance.
 - **PR02 oracle scope:** the `itertools.product` oracle covers one shelter, at most 4 requests, and small capacities, and does not exercise backend destination limits.
 - **Environment:** see the separate storage environments recorded above and below; no AWS deployment was tested.

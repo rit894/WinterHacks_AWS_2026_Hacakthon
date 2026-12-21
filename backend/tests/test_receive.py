@@ -36,7 +36,7 @@ def test_partial_history_and_final_replay(demo):
     call(demo, A, PATCH, dict(expectedVersion=3, target=12))
     call(demo, A, route, receive(4, 1), status=409)
     call(demo, B, "/requests/B-blanket", dict(expectedVersion=1, target=40))
-    moved = call(demo, COORD, path + "/reallocate", plan(4, stop("B", 38, 2)))
+    moved = call(demo, COORD, path + "/reallocate", dict(plan(4, stop("B", 38, 2)), removedVersions={"A-blanket": 4}))
     assert moved["stops"] == [dict(requestId="B-blanket", quantity=38, delivered=0),
                               dict(requestId="A-blanket", quantity=12, delivered=12)]
     call(demo, A, route, receive(5, 1), status=409)

@@ -746,3 +746,11 @@ h3 {
   .wr-panel, .wr-panel-elevated { padding: 12px; }
   .wr-content .wr-btn { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 }
+
+.guide {border-left: 4px solid var(--wr-ice-cyan); background:linear-gradient(115deg,#10334a,#102237)}
+.guide h2 {margin: 12px 0 6px; font-size:clamp(20px,3vw,28px)}
+.guide p {margin:6px 0;line-height:1.55}
+.guide progress {width:100%; height:9px; accent-color:#69ddf5}
+.guide-actions {display:flex; flex-wrap:wrap; gap:10px; margin:14px 0}
+.guide small {color:#cbd5e1;line-height:1.5}
+:focus-visible {outline:3px solid #ffcb78;outline-offset:3px}

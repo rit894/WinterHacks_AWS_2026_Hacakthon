@@ -157,14 +157,14 @@ def test_serial_orders(demo, monkeypatch, case):
             pair = [take, take]
         elif case == "removed_change":
             call(demo, B, "/requests/B-blanket", dict(target=50, expectedVersion=1))
-            pair = [change, (COORD, path + "/reallocate", plan(2, stop("B", 50, 2)))]
+            pair = [change, (COORD, path + "/reallocate", dict(plan(2, stop("B", 50, 2)), removedVersions={"A-blanket": 2}))]
         elif case == "shared_capacity":
             gift = call(demo, COORD, "/bundles", dict(pointId="C1", quantity=25, item="blanket"))
             req = call(demo, A, "/requests", dict(shelterId="A", item="blanket", target=25, urgency="normal"))
             other = call(demo, "demo-v2", "/bundles/" + gift["id"] + "/claim", dict(BODY, requestId=req["id"]))
             second = "/assignments/" + other["id"]
             call(demo, "demo-v2", second + "/pickup", VERSION)
-            pair = [move, (COORD, second + "/reallocate", plan(2, stop("B", 25)))]
+            pair = [move, (COORD, second + "/reallocate", dict(plan(2, stop("B", 25)), removedVersions={req["id"]: 2}))]
         elif case == "change_change_shared":
             call(demo, *move)
             pair = [(A, PATCH, dict(target=10, expectedVersion=3)),

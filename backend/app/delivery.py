@@ -64,6 +64,11 @@ def reallocate(store, user, aid, body):
     for stop in body["stops"]:
         if requests[stop["requestId"]]["version"] != stop["expectedRequestVersion"]:
             raise db.Conflict
+    removed = body.get("removedVersions", {})
+    if removed.keys() != old.keys() - new.keys():
+        raise ValueError
+    if any(requests[rid]["version"] != version for rid, version in removed.items()):
+        raise db.Conflict
     actions = [db.guard(bundle)]
     before, after, deltas = {}, {}, {}
     shortage = 0

@@ -56,7 +56,7 @@
 ## 3. Known Limitations & Honest Boundaries
 
 * **Browser-to-planner transport:** Browsers cannot execute Python CLI directly. Until Rith/Vamsi agree on an optional loopback preview adapter (`VITE_PLANNER_BASE_URL`), coordinators paste canonical JSON stdout from `backend.algorithms.cli` into `/app/redistribution` (or preview explicitly labelled RVVK fixtures).
-* **Removed-destination freshness window:** The frontend verifies all `captured.requests` (including removed destinations) against a fresh `GET /board` immediately before submitting `POST /assignments/{id}/reallocate`, but because the OpenAPI payload only carries expected versions for remaining stops, a narrow race window remains before backend commit.
+* When a plan drops outstanding stops, send exactly their request IDs and original snapshot versions in `removedVersions`. Omit the field otherwise. The server rejects incomplete coverage with 400 and version drift with 409. Refresh the board and obtain fresh approval after a conflict.
 * **No live AWS deployment:** All runtime integration targets Rith's local adapter and DynamoDB Local. Live Cognito login/refresh, live API Gateway JWT validation, and cloud deployment remain **UNVERIFIED**.
 * **No real map coordinates or weather API:** OpenAPI `Place` only exposes `id`, `name`, and `role`; `/app` renders an explicitly labelled abstract operational topology.
 

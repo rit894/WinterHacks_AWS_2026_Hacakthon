@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   Eye,
@@ -12,10 +10,18 @@ import {
   Sparkles,
   Truck,
 } from "lucide-react";
-import { WinterWorldCanvas } from "./scenes/WinterWorldCanvas.tsx";
+
 import { ExperienceFallback } from "./fallback/ExperienceFallback.tsx";
 
-gsap.registerPlugin(ScrollTrigger);
+const WinterWorldCanvas = lazy(() => import("./scenes/WinterWorldCanvas.tsx")
+  .then(module => ({ default: module.WinterWorldCanvas }))
+  .catch(() => ({ default: SceneUnavailable })));
+
+function SceneUnavailable({ onWebGLError }: { onWebGLError: () => void }) {
+  useEffect(onWebGLError, [onWebGLError]);
+  return <></>;
+}
+
 
 interface StoryScene {
   readonly id: string;
@@ -118,7 +124,7 @@ export default function LandingPage() {
   const [webglFailed, setWebglFailed] = useState(() => !detectWebGLSupport());
   const [preferStatic, setPreferStatic] = useState(() =>
     typeof window !== "undefined"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 640px)").matches
       : false,
   );
 
@@ -133,23 +139,25 @@ export default function LandingPage() {
     const el = containerRef.current;
     if (!el) return;
 
-    const trigger = ScrollTrigger.create({
-      trigger: el,
-      start: "top top",
-      end: "bottom bottom",
-      scrub: true,
-      onUpdate: (self) => {
-        setProgress(self.progress);
-        const idx = Math.min(
-          SCENES.length - 1,
-          Math.floor(self.progress * SCENES.length),
-        );
-        setActiveScene(idx);
-      },
-    });
-
+    let frame = 0;
+    function update() {
+      frame = 0;
+      if (!el) return;
+      const { top, height } = el.getBoundingClientRect();
+      const fraction = Math.max(0, Math.min(1, -top / Math.max(1, height - window.innerHeight)));
+      setProgress(fraction);
+      setActiveScene(Math.min(SCENES.length - 1, Math.floor(fraction * SCENES.length)));
+    }
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
     return () => {
-      trigger.kill();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -163,9 +171,9 @@ export default function LandingPage() {
 
   return (
     <div ref={containerRef} className="wr-story-root">
-      <a className="skip-link" href="/app">
+      <Link className="skip-link" to="/app">
         Skip directly to Mission Control
-      </a>
+      </Link>
 
       {/* Persistent 3D or Static 2D Diorama Backdrop */}
       <div className="wr-story-canvas-layer" aria-hidden="true">
@@ -175,14 +183,15 @@ export default function LandingPage() {
             reason={
               webglFailed
                 ? "2D Winter Diorama active (WebGL unavailable)"
-                : "2D Winter Diorama active (Reduced-motion / static mode)"
+                : "2D Winter Diorama active (static mode)"
             }
           />
         ) : (
+          <Suspense fallback={<div role="status">Loading winter scene...</div>}>
           <WinterWorldCanvas
             progress={progress}
             onWebGLError={() => setWebglFailed(true)}
-          />
+          /></Suspense>
         )}
       </div>
 
@@ -202,10 +211,10 @@ export default function LandingPage() {
             type="button"
             className="wr-btn wr-btn-ghost"
             style={{ minHeight: 38, fontSize: 12, padding: "0 12px" }}
-            onClick={() => setPreferStatic((prev) => !prev)}
+            disabled={webglFailed} onClick={() => setPreferStatic((prev) => !prev)}
           >
             <Eye size={14} aria-hidden="true" />
-            {useFallback ? "Enable 3D World" : "Static 2D Mode"}
+            {webglFailed ? "2D mode" : useFallback ? "Enable 3D World" : "Static 2D Mode"}
           </button>
 
           <Link to="/app" className="wr-btn wr-btn-primary" style={{ minHeight: 40 }}>

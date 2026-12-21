@@ -89,7 +89,7 @@ Compute whole units of the same item from a fresh coordinator snapshot. For each
 {"id":"run-1","bundleId":"B1","volunteerId":"demo-v1","status":"in_transit","needsReview":false,"version":4,"stops":[{"requestId":"A-blanket","quantity":20,"delivered":0},{"requestId":"B-blanket","quantity":30,"delivered":0}]}
 ```
 
-A failed plan preserves the original state. Removed requests use backend strong-read versions. The current payload cannot detect drift since the planner snapshot for omitted stops. Refresh before approval. Agree on removed-request versions, shortage display and coordinates separately. `Place` exposes only `id`, `name` and `role`. Keep ranking, maps and explanatory metadata out of the write body.
+A failed plan preserves the original state. When a plan drops outstanding stops, send exactly their request IDs and original snapshot versions in `removedVersions`. Omit the field otherwise. The server rejects incomplete coverage with 400 and version drift with 409. Refresh the board and obtain fresh approval after a conflict. `Place` exposes only `id`, `name` and `role`. Keep explanatory metadata out of the write body.
 
 **Receive** · Manager A sends `POST /assignments/run-1/receive`.
 

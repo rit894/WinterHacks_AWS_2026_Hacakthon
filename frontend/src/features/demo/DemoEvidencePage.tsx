@@ -306,7 +306,7 @@ export function DemoEvidencePage() {
           </div>
         )}
 
-        <div className="wr-table-wrap">
+        <div className="wr-table-wrap" tabIndex={0}>
           <table className="wr-table">
             <thead>
               <tr>
@@ -427,7 +427,7 @@ export function DemoEvidencePage() {
             <CheckCircle2 size={16} style={{ color: "var(--wr-success)" }} aria-hidden="true" />
             <h2 style={{ margin: 0, fontSize: 16 }}>Recent Saved Actions ({attempts.length})</h2>
           </div>
-          <div className="wr-table-wrap">
+          <div className="wr-table-wrap" tabIndex={0}>
             <table className="wr-table">
               <thead>
                 <tr>

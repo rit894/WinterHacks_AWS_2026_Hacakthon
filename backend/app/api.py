@@ -27,6 +27,15 @@ INPUTS = {
 
 def parse_fields(action, body):
     fields = {"requestId", "quantity", "expectedRequestVersion"} if action == "stop" else INPUTS[action]
+    if action == "reallocate" and isinstance(body, dict) and "removedVersions" in body:
+        fields = fields | {"removedVersions"}
+        versions = body["removedVersions"]
+        if not isinstance(versions, dict) or not 1 <= len(versions) <= 30:
+            raise ValueError
+        for rid, version in versions.items():
+            if (not auth._required_id(rid) or len(rid.encode()) > 512
+                    or type(version) is not int or not 1 <= version < 10**38):
+                raise ValueError
     if not isinstance(body, dict) or body.keys() != fields:
         raise ValueError
     if action == "reallocate":
